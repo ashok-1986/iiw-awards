@@ -1,0 +1,8 @@
+{
+  "name": "Aurelia Leadership Awards",
+  "description": "Corporate and Leadership Excellence Awards platform featuring nominations, jury evaluation, gala presentation showcase, public voting, winner RSVPs, and administrative controls.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}
