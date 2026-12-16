@@ -12,6 +12,10 @@ import {
 
 let seedPromise: Promise<void> | null = null;
 
+export function resetSeedCache(): void {
+  seedPromise = null;
+}
+
 export async function ensureSeeded(): Promise<void> {
   if (!seedPromise) {
     seedPromise = runSeedIfNeeded().catch((err) => {
@@ -36,12 +40,13 @@ async function runSeedIfNeeded(): Promise<void> {
 
     if (check.length === 0) {
       await tx.insert(eventSettings).values({
-        title: 'Aurelia Leadership Awards',
-        subtitle: 'Annual Honors for Corporate & Executive Excellence',
-        ceremonyDate: 'Thursday, November 19, 2026 · 7:00 PM PST',
-        venueName: 'The Conservatory at Fairmont Nob Hill',
-        venueAddress: '950 Mason Street, San Francisco, California',
-        dressCode: 'Black Tie Optional · Evening Attire',
+        title: 'IIW She Inspires Awards',
+        subtitle:
+          'Inspiring Indian Women · International Women’s Day at the Houses of Parliament',
+        ceremonyDate: 'March 2027 · International Women’s Day Celebration',
+        venueName: 'Historic Grand Hall, Palace of Westminster (Houses of Parliament)',
+        venueAddress: 'Westminster, London SW1A 0AA, United Kingdom',
+        dressCode: 'Formal Evening or Traditional Indian Silk Attire',
         votingOpen: true,
         nominationsOpen: true,
         showcasePublished: true,
@@ -61,51 +66,107 @@ async function runSeedIfNeeded(): Promise<void> {
         .insert(categories)
         .values([
           {
-            slug: 'executive-leadership',
-            name: 'Executive Leadership',
+            slug: 'best-entrepreneur',
+            name: 'Best Entrepreneur',
             description:
-              'Recognizing Chief Executives and Managing Directors who delivered enduring enterprise value with principled clarity.',
+              'Honoring trailblazing Indian women building sustainable enterprises, ventures, and livelihoods in the UK and globally.',
             displayOrder: 1,
             isActive: true,
           },
           {
-            slug: 'operational-transformation',
-            name: 'Operational Transformation',
+            slug: 'promising-professional',
+            name: 'Promising Professional',
             description:
-              'Honoring leaders who re-architected global supply chains, digital infrastructure, or operating resilience at scale.',
+              'Recognizing women excelling across medicine, law, finance, technology, academia, and public service.',
             displayOrder: 2,
             isActive: true,
           },
           {
-            slug: 'board-governance',
-            name: 'Board & Governance Excellence',
+            slug: 'remarkable-mentor',
+            name: 'Remarkable Mentor',
             description:
-              'Celebrating chairs and directors advancing transparent stewardship, capital discipline, and stakeholder trust.',
+              'Celebrating guides and role models lifting the next generation of women through mentorship and advocacy.',
             displayOrder: 3,
             isActive: true,
           },
           {
-            slug: 'sustainable-enterprise',
-            name: 'Sustainable Enterprise',
+            slug: 'bright-artist',
+            name: 'Bright Artist (Art, Music, Drama & Media)',
             description:
-              'Awarded to executives embedding measurable decarbonization and circular economics into core business performance.',
+              'Honoring creative excellence across visual arts, classical and contemporary music, theatre, literature, and media.',
             displayOrder: 4,
             isActive: true,
           },
           {
-            slug: 'people-culture',
-            name: 'People & Culture Champion',
+            slug: 'community-spirit',
+            name: 'Community Spirit (Social & Welfare Champion)',
             description:
-              'Spotlighting leaders who elevated talent retention, executive mobility, and high-trust organizational culture.',
+              'Recognizing selfless welfare workers, charity founders, and grassroots organizers strengthening communities.',
             displayOrder: 5,
             isActive: true,
           },
           {
-            slug: 'emerging-leader',
-            name: 'Emerging Corporate Leader',
+            slug: 'spirited-fighter',
+            name: 'Spirited Fighter (Defied the Odds)',
             description:
-              'Recognizing rising vice presidents and division heads driving breakout commercial and strategic outcomes.',
+              'Celebrating extraordinary courage and resilience in overcoming profound personal, health, or systemic adversity.',
             displayOrder: 6,
+            isActive: true,
+          },
+          {
+            slug: 'champion-of-the-earth',
+            name: 'Champion of the Earth',
+            description:
+              'Honoring environmental stewards driving sustainability, conservation, and climate action in everyday life.',
+            displayOrder: 7,
+            isActive: true,
+          },
+          {
+            slug: 'educational-role-model',
+            name: 'Outstanding Educational Role Model',
+            description:
+              'Recognizing dedicated teachers, principals, and academic pioneers shaping confident future generations.',
+            displayOrder: 8,
+            isActive: true,
+          },
+          {
+            slug: 'rising-star-divyang',
+            name: 'Rising Star (Differently Abled / Divyang)',
+            description:
+              'Celebrating determination, talent, and inspiring achievement among differently-abled women.',
+            displayOrder: 9,
+            isActive: true,
+          },
+          {
+            slug: 'special-mom-homemaker',
+            name: 'Special Mom / Best Homemaker',
+            description:
+              'Honoring the unsung pillars of families who nurture thriving households alongside selfless community care.',
+            displayOrder: 10,
+            isActive: true,
+          },
+          {
+            slug: 'dharma-dubey-special',
+            name: 'Smt. Dharma Dubey Special Awards (60+)',
+            description:
+              'Distinguished parliamentary honour dedicated to women aged 60+ and luminaries with pre-recognized exemplary service.',
+            displayOrder: 11,
+            isActive: true,
+          },
+          {
+            slug: 'simply-special-nani-dadi',
+            name: 'Simply Special Nani / Dadi / Granny',
+            description:
+              'Celebrating cherished grandmothers whose warmth, wisdom, and heritage anchor multi-generational families.',
+            displayOrder: 12,
+            isActive: true,
+          },
+          {
+            slug: 'super-special-lgbtq',
+            name: 'Super Special (LGBTQ+)',
+            description:
+              'Honoring courage, visibility, and positive community leadership within the LGBTQ+ community.',
+            displayOrder: 13,
             isActive: true,
           },
         ])
@@ -120,146 +181,146 @@ async function runSeedIfNeeded(): Promise<void> {
         .insert(nominations)
         .values([
           {
-            referenceCode: 'AUR-2026-1001',
-            categoryId: catBySlug.get('executive-leadership')!.id,
+            referenceCode: 'IIW-2026-1001',
+            categoryId: catBySlug.get('best-entrepreneur')!.id,
             nominationType: 'other',
-            nomineeName: 'Elena Rostova',
-            nomineeTitle: 'Chief Executive Officer',
-            nomineeOrg: 'Helios Meridian Holdings',
-            nomineeEmail: 'elena.rostova@heliosmeridian.example',
-            nomineePhone: '+1 (415) 555-0142',
-            nomineeLinkedin: 'https://linkedin.com/in/elena-rostova',
-            nominatorName: 'David Thorne',
-            nominatorEmail: 'd.thorne@heliosmeridian.example',
-            nominatorPhone: '+1 (415) 555-0190',
-            nominatorRelation: 'Board Member',
+            nomineeName: 'Ananya Deshmukh',
+            nomineeTitle: 'Founder & Managing Director',
+            nomineeOrg: 'Saffron Loom Artisans UK',
+            nomineeEmail: 'ananya@saffronloom.example',
+            nomineePhone: '+44 20 7946 0142',
+            nomineeLinkedin: 'https://inspiringindianwomen.org/awards/',
+            nominatorName: 'Rohan Deshmukh',
+            nominatorEmail: 'rohan@saffronloom.example',
+            nominatorPhone: '+44 20 7946 0190',
+            nominatorRelation: 'Colleague',
             impactSummary:
-              'Led a three-year multi-market turnaround across 14 operating subsidiaries, expanding operating margins by 640 basis points while eliminating zero-growth legacy debt.',
+              'Built a UK-India ethical handloom collective empowering 320 women weavers across Gujarat and West Bengal while supplying bespoke heritage textiles to London retailers.',
             keyAchievements:
-              '• Grew recurring enterprise revenue from $1.4B to $2.3B in 36 months\n• Established an independent Capital Allocation Committee\n• Maintained 96% executive leadership retention during global restructuring',
-            portraitUrl: '/src/assets/images/nominee_elena_rostova_1797452232956.jpg',
+              '• Created steady livelihoods for 320 rural women artisans\n• Opened flagship sustainable textile studio in Harrow, London\n• Donated 15% of annual profits to girls’ vocational scholarships',
+            portraitUrl: '/src/assets/images/iiw_nominee_ananya_1797453414190.jpg',
             status: 'winner',
           },
           {
-            referenceCode: 'AUR-2026-1002',
-            categoryId: catBySlug.get('operational-transformation')!.id,
-            nominationType: 'other',
-            nomineeName: 'Marcus Vance',
-            nomineeTitle: 'Chief Operating Officer',
-            nomineeOrg: 'Kestrel Global Logistics',
-            nomineeEmail: 'm.vance@kestrellogistics.example',
-            nomineePhone: '+1 (312) 555-0174',
-            nomineeLinkedin: 'https://linkedin.com/in/marcus-vance',
-            nominatorName: 'Sophia Lin',
-            nominatorEmail: 's.lin@kestrellogistics.example',
-            nominatorPhone: '+1 (312) 555-0118',
-            nominatorRelation: 'Colleague',
-            impactSummary:
-              'Unified 42 regional freight hubs onto a single real-time routing fabric, cutting cross-border fulfillment cycle times by 38% across North America and EMEA.',
-            keyAchievements:
-              '• Reduced port-to-warehouse variance by 41% year-over-year\n• Saved $118M in annualized inventory carrying costs\n• Trained 2,400 frontline supervisors on predictive dispatch tooling',
-            portraitUrl: '/src/assets/images/nominee_marcus_vance_1797452234611.jpg',
-            status: 'finalist',
-          },
-          {
-            referenceCode: 'AUR-2026-1003',
-            categoryId: catBySlug.get('board-governance')!.id,
+            referenceCode: 'IIW-2026-1002',
+            categoryId: catBySlug.get('promising-professional')!.id,
             nominationType: 'self',
             nomineeName: 'Priya Sharma',
-            nomineeTitle: 'Independent Chairwoman',
-            nomineeOrg: 'Veridian Financial Group',
-            nomineeEmail: 'priya.sharma@veridianfg.example',
-            nomineePhone: '+1 (212) 555-0188',
-            nomineeLinkedin: 'https://linkedin.com/in/priya-sharma',
+            nomineeTitle: 'Director of Institutional Risk & Governance',
+            nomineeOrg: 'Thames Clearing Group, London',
+            nomineeEmail: 'priya.sharma@thamesclearing.example',
+            nomineePhone: '+44 20 7946 0188',
+            nomineeLinkedin: 'https://inspiringindianwomen.org/awards/',
             nominatorName: 'Priya Sharma',
-            nominatorEmail: 'priya.sharma@veridianfg.example',
-            nominatorPhone: '+1 (212) 555-0188',
+            nominatorEmail: 'priya.sharma@thamesclearing.example',
+            nominatorPhone: '+44 20 7946 0188',
             nominatorRelation: 'Self',
             impactSummary:
-              'Overhauled board risk oversight and cyber-resilience auditing across a $48B asset portfolio, setting an industry benchmark for institutional disclosure.',
+              'Rose from graduate analyst to executive committee leadership in the City of London while founding a cross-firm sponsorship circle for South Asian women in finance.',
             keyAchievements:
-              '• Authored the Veridian Board Accountability Charter adopted by 12 peer boards\n• Linked 35% of long-term executive equity directly to verified risk-reduction milestones\n• Zero material audit findings over four consecutive fiscal cycles',
+              '• Mentored 85 British-Indian women graduates into senior VP roles\n• Led enterprise governance reform across £18B clearing operations\n• Regular speaker on inclusive leadership at Westminster roundtables',
             portraitUrl: '/src/assets/images/nominee_priya_sharma_1797452235459.jpg',
             status: 'finalist',
           },
           {
-            referenceCode: 'AUR-2026-1004',
-            categoryId: catBySlug.get('sustainable-enterprise')!.id,
+            referenceCode: 'IIW-2026-1003',
+            categoryId: catBySlug.get('remarkable-mentor')!.id,
             nominationType: 'other',
-            nomineeName: 'Kenji Takahashi',
-            nomineeTitle: 'SVP, Decarbonization & Infrastructure',
-            nomineeOrg: 'Pacific Grid Materials',
-            nomineeEmail: 'k.takahashi@pacificgrid.example',
-            nomineePhone: '+1 (206) 555-0163',
-            nomineeLinkedin: 'https://linkedin.com/in/kenji-takahashi',
-            nominatorName: 'Hannah Sato',
-            nominatorEmail: 'h.sato@pacificgrid.example',
-            nominatorPhone: '+1 (206) 555-0122',
-            nominatorRelation: 'Executive Sponsor',
-            impactSummary:
-              'Transitioned three energy-intensive manufacturing plants to closed-loop heat recovery and green power purchase agreements while improving unit gross margin.',
-            keyAchievements:
-              '• Cut Scope 1 & 2 emissions by 54% ahead of 2028 target\n• Unlocked $420M in low-carbon municipal infrastructure contracts\n• Reclaimed 88% of industrial process water across primary kilns',
-            portraitUrl: '/src/assets/images/nominee_kenji_takahashi_1797452234725.jpg',
-            status: 'approved',
-          },
-          {
-            referenceCode: 'AUR-2026-1005',
-            categoryId: catBySlug.get('people-culture')!.id,
-            nominationType: 'other',
-            nomineeName: 'Claire Dubois',
-            nomineeTitle: 'Chief People & Culture Officer',
-            nomineeOrg: 'Aethelgard BioSystems',
-            nomineeEmail: 'c.dubois@aethelgard.example',
-            nomineePhone: '+1 (617) 555-0155',
-            nomineeLinkedin: 'https://linkedin.com/in/claire-dubois',
-            nominatorName: 'Dr. Julian Mercer',
-            nominatorEmail: 'j.mercer@aethelgard.example',
-            nominatorPhone: '+1 (617) 555-0131',
-            nominatorRelation: 'Executive Sponsor',
-            impactSummary:
-              'Redesigned scientific and commercial career pathways across 11 countries, reducing voluntary attrition among senior researchers from 17% to 5.4%.',
-            keyAchievements:
-              '• Launched the Dual-Track Principal Fellow Fellowship for 600+ scientists\n• Achieved pay-equity parity verified by independent third-party audit\n• Doubled internal promotion velocity for underrepresented leadership cohorts',
-            portraitUrl: '/src/assets/images/nominee_claire_dubois_1797452235228.jpg',
-            status: 'approved',
-          },
-          {
-            referenceCode: 'AUR-2026-1006',
-            categoryId: catBySlug.get('emerging-leader')!.id,
-            nominationType: 'other',
-            nomineeName: 'Julian Alvarez',
-            nomineeTitle: 'VP, Enterprise Cloud Platforms',
-            nomineeOrg: 'Northstar Systems Corp',
-            nomineeEmail: 'j.alvarez@northstarsys.example',
-            nomineePhone: '+1 (512) 555-0149',
-            nomineeLinkedin: 'https://linkedin.com/in/julian-alvarez',
-            nominatorName: 'Rachel Kim',
-            nominatorEmail: 'r.kim@northstarsys.example',
-            nominatorPhone: '+1 (512) 555-0177',
+            nomineeName: 'Dr. Meera Patel',
+            nomineeTitle: 'Consultant Physician & Clinical Mentor',
+            nomineeOrg: 'Northwick Park NHS Trust',
+            nomineeEmail: 'meera.patel@nhs-trust.example',
+            nomineePhone: '+44 20 7946 0174',
+            nomineeLinkedin: 'https://inspiringindianwomen.org/awards/',
+            nominatorName: 'Dr. Neha Kapoor',
+            nominatorEmail: 'neha.kapoor@nhs-trust.example',
+            nominatorPhone: '+44 20 7946 0118',
             nominatorRelation: 'Colleague',
             impactSummary:
-              'Built Northstar’s regulated-industry cloud division from a 12-person incubation unit into a $290M ARR business serving 85 Tier-1 institutions.',
+              'Dedicated 18 years to guiding international medical graduates and women clinicians through NHS fellowships, maternal health outreach, and community clinics.',
             keyAchievements:
-              '• Delivered 99.995% SLA compliance across financial and healthcare tenants\n• Shortened enterprise security onboarding from 11 weeks to 9 days\n• Mentored 18 first-time engineering directors into P&L ownership',
-            portraitUrl: 'monogram:JA',
+              '• Guided over 140 women doctors through UK specialist accreditation\n• Established weekend South Asian women’s preventative health workshops in Brent\n• Awarded Clinical Educator Excellence Citation across North West London',
+            portraitUrl: '/src/assets/images/iiw_nominee_meera_1797453414111.jpg',
+            status: 'finalist',
+          },
+          {
+            referenceCode: 'IIW-2026-1004',
+            categoryId: catBySlug.get('dharma-dubey-special')!.id,
+            nominationType: 'other',
+            nomineeName: 'Kavita Iyer',
+            nomineeTitle: 'Founder & Lifetime Community Patron',
+            nomineeOrg: 'Seva Heritage & Elder Care Trust',
+            nomineeEmail: 'kavita.iyer@sevaheritage.example',
+            nomineePhone: '+44 20 7946 0163',
+            nomineeLinkedin: 'https://inspiringindianwomen.org/awards/',
+            nominatorName: 'Anjali Verma',
+            nominatorEmail: 'anjali.verma@sevaheritage.example',
+            nominatorPhone: '+44 20 7946 0122',
+            nominatorRelation: 'Executive Sponsor',
+            impactSummary:
+              'At 67, continues to run daily hot-meal kitchens, befriending circles for isolated elders, and bilingual advocacy clinics across Greater London and Leicester.',
+            keyAchievements:
+              '• Delivered more than 90,000 hot vegetarian meals to seniors since 2018\n• Built a network of 110 volunteer women drivers and community befrienders\n• Recognized for 35 years of quiet grassroots humanitarian service',
+            portraitUrl: '/src/assets/images/iiw_nominee_kavita_1797453415605.jpg',
+            status: 'approved',
+          },
+          {
+            referenceCode: 'IIW-2026-1005',
+            categoryId: catBySlug.get('bright-artist')!.id,
+            nominationType: 'other',
+            nomineeName: 'Rekha Nair',
+            nomineeTitle: 'Classical Kathak Artist & Cultural Educator',
+            nomineeOrg: 'Natya London Conservatory',
+            nomineeEmail: 'rekha.nair@natyalondon.example',
+            nomineePhone: '+44 20 7946 0155',
+            nomineeLinkedin: 'https://inspiringindianwomen.org/awards/',
+            nominatorName: 'Shalini Rao',
+            nominatorEmail: 'shalini.rao@natyalondon.example',
+            nominatorPhone: '+44 20 7946 0131',
+            nominatorRelation: 'Client / Partner',
+            impactSummary:
+              'Preserves Indian classical dance and music for British-born youth while using stage productions to raise vital funds for domestic abuse survivors.',
+            keyAchievements:
+              '• Trained 450 young dancers across community centres in Surrey and London\n• Produced annual charity classical concerts supporting women’s refuges\n• Curated South Asian Heritage Month showcases across UK schools',
+            portraitUrl: '/src/assets/images/iiw_nominee_rekha_1797453415676.jpg',
+            status: 'approved',
+          },
+          {
+            referenceCode: 'IIW-2026-1006',
+            categoryId: catBySlug.get('community-spirit')!.id,
+            nominationType: 'other',
+            nomineeName: 'Sunita Banerjee',
+            nomineeTitle: 'Community Welfare Coordinator',
+            nomineeOrg: 'Harrow Women’s Support Circle',
+            nomineeEmail: 'sunita.b@harrowcircle.example',
+            nomineePhone: '+44 20 7946 0149',
+            nomineeLinkedin: 'https://inspiringindianwomen.org/awards/',
+            nominatorName: 'Deepa Joshi',
+            nominatorEmail: 'deepa.joshi@harrowcircle.example',
+            nominatorPhone: '+44 20 7946 0177',
+            nominatorRelation: 'Colleague',
+            impactSummary:
+              'Works tirelessly behind the scenes helping newly arrived families navigate housing, English literacy, mental wellbeing, and employment readiness.',
+            keyAchievements:
+              '• Assisted 600+ women with free legal aid signposting and language coaching\n• Organized annual International Women’s Day health & career fairs\n• Mobilized emergency winter relief parcels across North London',
+            portraitUrl: 'monogram:SB',
             status: 'approved',
           },
         ])
         .returning();
 
-      const elena = seededNoms.find((n) => n.referenceCode === 'AUR-2026-1001')!;
-      const marcus = seededNoms.find((n) => n.referenceCode === 'AUR-2026-1002')!;
-      const priya = seededNoms.find((n) => n.referenceCode === 'AUR-2026-1003')!;
+      const ananya = seededNoms.find((n) => n.referenceCode === 'IIW-2026-1001')!;
+      const priya = seededNoms.find((n) => n.referenceCode === 'IIW-2026-1002')!;
+      const meera = seededNoms.find((n) => n.referenceCode === 'IIW-2026-1003')!;
 
       await tx.insert(winnerInvites).values({
-        nominationId: elena.id,
-        inviteCode: 'AUR-GALA-2026',
-        honoreeName: elena.nomineeName,
-        honoreeTitle: elena.nomineeTitle,
-        honoreeOrg: elena.nomineeOrg,
-        categoryName: 'Executive Leadership',
-        tableNumber: 'Honoree Table I',
+        nominationId: ananya.id,
+        inviteCode: 'IIW-GALA-2027',
+        honoreeName: ananya.nomineeName,
+        honoreeTitle: ananya.nomineeTitle,
+        honoreeOrg: ananya.nomineeOrg,
+        categoryName: 'Best Entrepreneur',
+        tableNumber: 'Parliamentary Table I',
         rsvpStatus: 'pending',
       });
 
@@ -267,68 +328,68 @@ async function runSeedIfNeeded(): Promise<void> {
         {
           email: 'verma.86ashok@gmail.com',
           name: 'Ashok Verma',
-          title: 'Awards Chair & Managing Partner',
-          organization: 'Aurelia Executive Council',
+          title: 'Awards Chair & Steering Committee',
+          organization: 'IIW She Inspires Awards',
           isActive: true,
         },
         {
-          email: 'c.hester@meridianboard.example',
-          name: 'Catherine Hester',
-          title: 'Former CEO & Lead Juror',
-          organization: 'Meridian Governance Institute',
+          email: 'rashmi.mishra@inspiringindianwomen.example',
+          name: 'Rashmi Mishra',
+          title: 'Founder & Director',
+          organization: 'Inspiring Indian Women (IIW)',
           isActive: true,
         },
       ]);
 
       await tx.insert(juryScores).values([
         {
-          nominationId: elena.id,
+          nominationId: ananya.id,
           jurorUid: 'seed-juror-1',
-          jurorEmail: 'c.hester@meridianboard.example',
-          jurorName: 'Catherine Hester',
+          jurorEmail: 'rashmi.mishra@inspiringindianwomen.example',
+          jurorName: 'Rashmi Mishra',
           visionScore: 10,
-          impactScore: 9,
+          impactScore: 10,
           executionScore: 9,
-          governanceScore: 10,
-          weightedScoreX100: 945,
+          governanceScore: 9,
+          weightedScoreX100: 960,
           comments:
-            'Exemplary capital discipline paired with rare executive steadiness through a multi-subsidiary turnaround.',
-        },
-        {
-          nominationId: marcus.id,
-          jurorUid: 'seed-juror-1',
-          jurorEmail: 'c.hester@meridianboard.example',
-          jurorName: 'Catherine Hester',
-          visionScore: 9,
-          impactScore: 9,
-          executionScore: 10,
-          governanceScore: 8,
-          weightedScoreX100: 905,
-          comments:
-            'Measurable operational compression across 42 freight hubs with compelling bottom-line savings.',
+            'Extraordinary grassroots impact bridging UK ethical enterprise with rural women artisans in India.',
         },
         {
           nominationId: priya.id,
           jurorUid: 'seed-juror-1',
-          jurorEmail: 'c.hester@meridianboard.example',
-          jurorName: 'Catherine Hester',
+          jurorEmail: 'rashmi.mishra@inspiringindianwomen.example',
+          jurorName: 'Rashmi Mishra',
           visionScore: 9,
-          impactScore: 8,
+          impactScore: 9,
           executionScore: 9,
           governanceScore: 10,
-          weightedScoreX100: 885,
+          weightedScoreX100: 920,
           comments:
-            'Set an industry-wide standard for board-level cyber and risk accountability.',
+            'Inspiring trailblazer in financial governance who actively opens doors for emerging British-Indian women.',
+        },
+        {
+          nominationId: meera.id,
+          jurorUid: 'seed-juror-1',
+          jurorEmail: 'rashmi.mishra@inspiringindianwomen.example',
+          jurorName: 'Rashmi Mishra',
+          visionScore: 9,
+          impactScore: 9,
+          executionScore: 10,
+          governanceScore: 9,
+          weightedScoreX100: 920,
+          comments:
+            'Decades of selfless NHS mentorship and community preventative healthcare outreach.',
         },
       ]);
 
       await tx.insert(publicVotes).values([
-        { categoryId: elena.categoryId, nominationId: elena.id, voterToken: 'seed-voter-01' },
-        { categoryId: elena.categoryId, nominationId: elena.id, voterToken: 'seed-voter-02' },
-        { categoryId: elena.categoryId, nominationId: elena.id, voterToken: 'seed-voter-03' },
-        { categoryId: marcus.categoryId, nominationId: marcus.id, voterToken: 'seed-voter-01' },
-        { categoryId: marcus.categoryId, nominationId: marcus.id, voterToken: 'seed-voter-02' },
+        { categoryId: ananya.categoryId, nominationId: ananya.id, voterToken: 'seed-voter-01' },
+        { categoryId: ananya.categoryId, nominationId: ananya.id, voterToken: 'seed-voter-02' },
+        { categoryId: ananya.categoryId, nominationId: ananya.id, voterToken: 'seed-voter-03' },
         { categoryId: priya.categoryId, nominationId: priya.id, voterToken: 'seed-voter-01' },
+        { categoryId: priya.categoryId, nominationId: priya.id, voterToken: 'seed-voter-02' },
+        { categoryId: meera.categoryId, nominationId: meera.id, voterToken: 'seed-voter-01' },
       ]);
     }
   });

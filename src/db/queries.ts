@@ -147,7 +147,7 @@ export async function getPublicBootstrapData(voterToken?: string) {
       categories: activeCategories,
       nominees: publicNominations.map((n) => ({
         ...n,
-        categoryName: categoryMap.get(n.categoryId) ?? 'Leadership Excellence',
+        categoryName: categoryMap.get(n.categoryId) ?? 'She Inspires Honours',
         voteCount: voteCountMap.get(n.id) ?? 0,
       })),
       votedCategories,
@@ -178,7 +178,7 @@ export async function createNominationRecord(input: {
 }) {
   try {
     const suffix = Math.floor(1000 + Math.random() * 9000);
-    const referenceCode = `AUR-2026-${suffix}-${Date.now().toString().slice(-3)}`;
+    const referenceCode = `IIW-2026-${suffix}-${Date.now().toString().slice(-3)}`;
 
     const [created] = await db
       .insert(nominations)
@@ -387,7 +387,7 @@ export async function getJuryWorkspaceData(jurorUid: string) {
         const stats = scoreSummary.get(n.id);
         return {
           ...n,
-          categoryName: catMap.get(n.categoryId) ?? 'Leadership Excellence',
+          categoryName: catMap.get(n.categoryId) ?? 'She Inspires Honours',
           panelCount: stats?.count ?? 0,
           panelAverage:
             stats && stats.count > 0
@@ -528,7 +528,7 @@ export async function getAdminDashboardData() {
             : null;
         return {
           ...n,
-          categoryName: catMap.get(n.categoryId) ?? 'Leadership Excellence',
+          categoryName: catMap.get(n.categoryId) ?? 'She Inspires Honours',
           voteCount: voteCountMap.get(n.id) ?? 0,
           juryCount: nomScores.length,
           juryAverage: avg,
@@ -572,7 +572,7 @@ export async function ensureWinnerInviteForNomination(
       .where(eq(categories.id, nom.categoryId))
       .limit(1);
 
-    const randomCode = `AUR-${Math.random().toString(36).slice(2, 6).toUpperCase()}-${nom.id}`;
+    const randomCode = `IIW-${Math.random().toString(36).slice(2, 6).toUpperCase()}-${nom.id}`;
 
     const [created] = await db
       .insert(winnerInvites)
@@ -582,8 +582,8 @@ export async function ensureWinnerInviteForNomination(
         honoreeName: nom.nomineeName,
         honoreeTitle: nom.nomineeTitle,
         honoreeOrg: nom.nomineeOrg,
-        categoryName: cat?.name ?? 'Leadership Excellence',
-        tableNumber: tableNumber?.trim() || `Honoree Table ${nom.id}`,
+        categoryName: cat?.name ?? 'She Inspires Honours',
+        tableNumber: tableNumber?.trim() || `Parliamentary Table ${nom.id}`,
         rsvpStatus: 'pending',
       })
       .returning();

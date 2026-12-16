@@ -303,7 +303,7 @@ export function AdminDashboardView({
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
-    a.download = 'aurelia-awards-results.csv';
+    a.download = 'iiw-she-inspires-awards-results.csv';
     document.body.appendChild(a);
     a.click();
     document.body.removeChild(a);

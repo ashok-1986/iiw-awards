@@ -5,20 +5,22 @@
   --font-sans: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, sans-serif;
   --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, monospace;
 
-  --color-obsidian: #0B0B0D;
+  --color-obsidian: #0B0B0E;
   --color-charcoal: #111115;
-  --color-graphite: #16161B;
-  --color-slate-surface: #1D1D24;
+  --color-graphite: #16151B;
+  --color-slate-surface: #1E1C24;
   --color-ivory: #F5F2EB;
   --color-stone-muted: #A8A298;
   --color-gold: #D4AF37;
   --color-gold-bright: #E5C158;
+  --color-crimson: #9E1B32;
+  --color-crimson-deep: #6D1122;
 }
 
 @layer base {
   html {
     font-family: var(--font-sans);
-    background-color: #0B0B0D;
+    background-color: #0B0B0E;
     color: #F5F2EB;
     scroll-behavior: smooth;
   }

@@ -93,15 +93,15 @@ export async function generateSocialShareCardPng(
   const ctx = canvas.getContext('2d');
   if (!ctx) return null;
 
-  ctx.fillStyle = '#0B0B0D';
+  ctx.fillStyle = '#0B0B0E';
   ctx.fillRect(0, 0, width, height);
 
-  ctx.strokeStyle = 'rgba(212, 175, 55, 0.35)';
+  ctx.strokeStyle = 'rgba(212, 175, 55, 0.45)';
   ctx.lineWidth = 2;
   ctx.strokeRect(28, 28, width - 56, height - 56);
 
-  ctx.strokeStyle = 'rgba(255, 255, 255, 0.08)';
-  ctx.lineWidth = 1;
+  ctx.strokeStyle = 'rgba(158, 27, 50, 0.55)';
+  ctx.lineWidth = 1.5;
   ctx.strokeRect(40, 40, width - 80, height - 80);
 
   // Portrait area on right
@@ -110,9 +110,9 @@ export async function generateSocialShareCardPng(
   const portW = 368;
   const portH = 486;
 
-  ctx.fillStyle = '#16161B';
+  ctx.fillStyle = '#16151B';
   ctx.fillRect(portX, portY, portW, portH);
-  ctx.strokeStyle = 'rgba(212, 175, 55, 0.3)';
+  ctx.strokeStyle = 'rgba(212, 175, 55, 0.35)';
   ctx.strokeRect(portX, portY, portW, portH);
 
   if (!nominee.portraitUrl.startsWith('monogram:')) {
@@ -168,7 +168,7 @@ export async function generateSocialShareCardPng(
   ctx.fillText(eventTitle.toUpperCase(), 76, 108);
 
   ctx.fillStyle = '#A8A298';
-  ctx.font = '500 16px sans-serif';
+  ctx.font = '500 15px sans-serif';
   ctx.fillText(`POPULAR CHOICE NOMINEE  ·  ${nominee.categoryName.toUpperCase()}`, 76, 146);
 
   ctx.fillStyle = '#F5F2EB';
@@ -179,7 +179,7 @@ export async function generateSocialShareCardPng(
   ctx.font = '500 24px sans-serif';
   ctx.fillText(`${nominee.nomineeTitle} · ${nominee.nomineeOrg}`, 76, 344);
 
-  ctx.strokeStyle = 'rgba(212, 175, 55, 0.28)';
+  ctx.strokeStyle = 'rgba(158, 27, 50, 0.7)';
   ctx.beginPath();
   ctx.moveTo(76, 376);
   ctx.lineTo(680, 376);
@@ -190,8 +190,8 @@ export async function generateSocialShareCardPng(
   wrapText(ctx, nominee.impactSummary, 76, 422, 620, 30, 3);
 
   ctx.fillStyle = '#F5F2EB';
-  ctx.font = '600 18px sans-serif';
-  ctx.fillText('Cast your vote in the Popular Choice Awards', 76, 548);
+  ctx.font = '600 17px sans-serif';
+  ctx.fillText('Palace of Westminster · Inspiring Indian Women (IIW)', 76, 548);
 
   return new Promise((resolve) => {
     canvas.toBlob((blob) => resolve(blob), 'image/png');

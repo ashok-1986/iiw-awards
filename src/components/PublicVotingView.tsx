@@ -87,7 +87,7 @@ export function PublicVotingView({
     try {
       const blob = await generateSocialShareCardPng(
         nominee,
-        settings?.title ?? 'Aurelia Leadership Awards',
+        settings?.title ?? 'IIW She Inspires Awards',
       );
       if (!blob) return;
       const url = URL.createObjectURL(blob);
@@ -109,15 +109,15 @@ export function PublicVotingView({
       <div className="flex flex-col gap-6 border-b border-white/10 pb-8 md:flex-row md:items-end md:justify-between">
         <div>
           <p className="text-xs tracking-[0.16em] text-[#D4AF37] uppercase">
-            Popular Choice Public Ballot
+            IIW Most Popular Choice Ballot
           </p>
           <h1 className="font-editorial mt-2 text-4xl font-semibold text-[#F5F2EB] md:text-5xl">
-            Cast Your Popular Choice Vote
+            Vote for Inspiring Indian Women
           </h1>
           <p className="mt-3 max-w-2xl text-sm leading-relaxed text-[#A8A298]">
             Visitors may cast one verified vote per award category. Share your
-            preferred nominee’s endorsement card directly on LinkedIn or X to rally
-            industry support.
+            preferred nominee’s endorsement card on social media ahead of the
+            Palace of Westminster celebration.
           </p>
         </div>
 
@@ -331,7 +331,7 @@ export function PublicVotingView({
               <div className="flex flex-col justify-between sm:col-span-8">
                 <div>
                   <p className="text-[11px] tracking-widest text-[#D4AF37] uppercase">
-                    {settings?.title ?? 'Aurelia Leadership Awards'}
+                    {settings?.title ?? 'IIW She Inspires Awards'}
                   </p>
                   <p className="mt-1 text-xs text-[#A8A298]">
                     Popular Choice Nominee · {shareNominee.categoryName}
@@ -347,7 +347,7 @@ export function PublicVotingView({
                   </p>
                 </div>
                 <p className="mt-4 text-xs font-medium text-[#F5F2EB]">
-                  Vote in the 2026 Popular Choice Awards
+                  Palace of Westminster · Inspiring Indian Women (IIW)
                 </p>
               </div>
               <div className="sm:col-span-4">
@@ -401,7 +401,7 @@ export function PublicVotingView({
 
               <a
                 href={`https://twitter.com/intent/tweet?text=${encodeURIComponent(
-                  `Support ${shareNominee.nomineeName} (${shareNominee.nomineeOrg}) in the ${shareNominee.categoryName} category at the ${settings?.title ?? 'Aurelia Leadership Awards'}.`,
+                  `Support ${shareNominee.nomineeName} (${shareNominee.nomineeOrg}) in the ${shareNominee.categoryName} category at the ${settings?.title ?? 'IIW She Inspires Awards'}.`,
                 )}&url=${encodeURIComponent(getShareUrl(shareNominee))}`}
                 target="_blank"
                 rel="noreferrer"

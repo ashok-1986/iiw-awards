@@ -15,10 +15,10 @@ interface JuryStudioViewProps {
 }
 
 const RUBRIC_CRITERIA = [
-  { key: 'vision', label: 'Strategic Vision', weight: '25%' },
-  { key: 'impact', label: 'Measurable Business Impact', weight: '35%' },
-  { key: 'execution', label: 'Execution Excellence', weight: '20%' },
-  { key: 'governance', label: 'Ethical Governance & Integrity', weight: '20%' },
+  { key: 'vision', label: 'Inspiration & Trailblazing Spirit', weight: '25%' },
+  { key: 'impact', label: 'Community & Societal Impact', weight: '35%' },
+  { key: 'execution', label: 'Resilience & Dedicational Grit', weight: '20%' },
+  { key: 'governance', label: 'Evidence & Authenticity', weight: '20%' },
 ] as const;
 
 export function JuryStudioView({

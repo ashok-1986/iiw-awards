@@ -21,8 +21,8 @@ interface ShowcaseViewProps {
 }
 
 const STATUS_LABEL: Record<string, string> = {
-  winner: 'Category Winner',
-  finalist: 'Official Finalist',
+  winner: 'She Inspires Winner',
+  finalist: 'Parliamentary Finalist',
   approved: 'Official Nominee',
 };
 
@@ -97,37 +97,54 @@ export function ShowcaseView({
     <div className="mx-auto max-w-[1320px] px-6 py-10 md:py-14">
       {/* Editorial Hero Split */}
       <section className="grid grid-cols-1 gap-8 lg:grid-cols-12 lg:items-stretch">
-        <div className="flex flex-col justify-between border border-[#D4AF37]/20 bg-[#111115] p-8 md:p-12 lg:col-span-7">
+        <div className="flex flex-col justify-between border border-[#9E1B32]/40 bg-[#111115] p-8 md:p-12 lg:col-span-7">
           <div>
             <p className="text-xs tracking-[0.18em] text-[#D4AF37] uppercase">
-              {settings?.subtitle ?? 'Annual Honors for Corporate & Executive Excellence'}
+              {settings?.subtitle ??
+                'Inspiring Indian Women (IIW) · International Women’s Day'}
             </p>
             <h1 className="font-editorial mt-4 text-4xl font-semibold leading-[1.08] text-[#F5F2EB] md:text-6xl">
-              Honoring Principled Leadership &amp; Enduring Enterprise Impact
+              Celebrating Ordinary Women Doing Extraordinary Things
             </h1>
-            <p className="mt-6 max-w-2xl text-base leading-relaxed text-[#A8A298]">
-              Celebrating chief executives, operational architects, and board stewards
-              whose discipline and vision have redefined corporate performance across
-              global markets.
+            <p className="mt-6 max-w-2xl text-base leading-relaxed text-[#D6D1C7]">
+              Organized annually by Inspiring Indian Women (IIW) to empower and
+              recognize Indian women living in the UK and around the world. Honorees
+              are felicitated at the historic grand hall of the Palace of Westminster,
+              hosted by Honourable MP Padmashree Mr Bob Blackman and Honourable MP Ms
+              Joy Morrissey.
             </p>
           </div>
 
           <div className="mt-10 space-y-6">
             <div className="flex flex-wrap items-center gap-3 text-xs text-[#A8A298]">
-              <span>{settings?.ceremonyDate ?? 'November 19, 2026'}</span>
+              <span>
+                {settings?.ceremonyDate ??
+                  'March 2027 · International Women’s Day Celebration'}
+              </span>
               <span aria-hidden="true">·</span>
-              <span>{settings?.venueName ?? 'The Conservatory at Fairmont Nob Hill'}</span>
+              <span>
+                {settings?.venueName ??
+                  'Historic Grand Hall, Palace of Westminster'}
+              </span>
               <span aria-hidden="true">·</span>
-              <span>{settings?.dressCode ?? 'Black Tie Optional'}</span>
+              <a
+                href="https://inspiringindianwomen.org/awards/"
+                target="_blank"
+                rel="noreferrer"
+                className="inline-flex items-center gap-1 text-[#D4AF37] hover:text-[#E5C158]"
+              >
+                <span>inspiringindianwomen.org/awards</span>
+                <ExternalLink className="h-3 w-3" aria-hidden="true" />
+              </a>
             </div>
 
             <div className="flex flex-wrap items-center gap-3">
               <button
                 type="button"
                 onClick={() => onNavigate('nominate')}
-                className="px-6 py-3 text-sm font-semibold bg-[#D4AF37] text-[#0B0B0D] hover:bg-[#E5C158] transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+                className="px-6 py-3 text-sm font-semibold bg-[#D4AF37] text-[#0B0B0E] hover:bg-[#E5C158] transition-colors whitespace-nowrap shrink-0 cursor-pointer"
               >
-                Submit a Nomination
+                Nominate Now
               </button>
               <button
                 type="button"
@@ -137,37 +154,40 @@ export function ShowcaseView({
                   }
                 }}
                 disabled={filteredNominees.length === 0}
-                className="inline-flex items-center gap-2 border border-[#D4AF37]/40 bg-transparent px-5 py-3 text-sm font-medium text-[#F5F2EB] hover:border-[#D4AF37] hover:text-[#D4AF37] transition-colors whitespace-nowrap shrink-0 disabled:opacity-40 cursor-pointer"
+                className="inline-flex items-center gap-2 border border-[#9E1B32]/70 bg-[#9E1B32]/20 px-5 py-3 text-sm font-medium text-[#F5F2EB] hover:border-[#D4AF37] hover:text-[#D4AF37] transition-colors whitespace-nowrap shrink-0 disabled:opacity-40 cursor-pointer"
               >
                 <Maximize2 className="h-4 w-4" aria-hidden="true" />
-                <span>Launch Presentation</span>
+                <span>Launch Stage Deck</span>
               </button>
               <button
                 type="button"
                 onClick={() => onNavigate('vote')}
                 className="px-5 py-3 text-sm font-medium text-[#D4AF37] hover:text-[#E5C158] transition-colors whitespace-nowrap shrink-0 cursor-pointer"
               >
-                Vote Popular Choice
+                Popular Choice Vote
               </button>
             </div>
           </div>
         </div>
 
-        <div className="border border-[#D4AF37]/20 bg-[#111115] lg:col-span-5">
-          <div className="relative h-full min-h-[320px] overflow-hidden">
+        <div className="border border-[#D4AF37]/25 bg-[#111115] lg:col-span-5">
+          <div className="relative h-full min-h-[340px] overflow-hidden">
             <img
-              src="/src/assets/images/gala_hero_trophy_1797452234106.jpg"
-              alt="Sculptural brushed gold laurel award trophy on dark obsidian marble pedestal"
+              src="/src/assets/images/iiw_westminster_gala_1797453412731.jpg"
+              alt="Historic grand hall at the Palace of Westminster prepared for the IIW She Inspires Awards"
               referrerPolicy="no-referrer"
               className="h-full w-full object-cover"
             />
-            <div className="absolute inset-0 bg-gradient-to-t from-[#0B0B0D]/90 via-[#0B0B0D]/20 to-transparent" />
+            <div className="absolute inset-0 bg-gradient-to-t from-[#0B0B0E]/95 via-[#0B0B0E]/25 to-transparent" />
             <div className="absolute bottom-0 left-0 right-0 p-6 md:p-8">
               <p className="text-xs tracking-widest text-[#D4AF37] uppercase">
-                2026 Laureate Exhibition
+                Houses of Parliament · London
               </p>
               <p className="font-editorial mt-1 text-2xl font-medium text-[#F5F2EB]">
-                The Aurelia Gold Laurel
+                Palace of Westminster Celebration
+              </p>
+              <p className="mt-1 text-xs text-[#D6D1C7]">
+                Hosted by Hon. MP Padmashree Mr Bob Blackman &amp; Hon. MP Ms Joy Morrissey
               </p>
             </div>
           </div>
@@ -177,13 +197,13 @@ export function ShowcaseView({
       {/* 4-Column Operational Summary Strip */}
       <section className="mt-6 grid grid-cols-2 border border-white/10 bg-[#111115] md:grid-cols-4">
         <div className="border-b border-r border-white/10 p-6 md:border-b-0">
-          <p className="text-xs text-[#A8A298]">Award Categories</p>
+          <p className="text-xs text-[#A8A298]">IIW Award Categories</p>
           <p className="font-mono tabular-nums mt-2 text-3xl font-medium text-[#F5F2EB]">
             {categories.length}
           </p>
         </div>
         <div className="border-b border-white/10 p-6 md:border-b-0 md:border-r">
-          <p className="text-xs text-[#A8A298]">Showcased Nominees</p>
+          <p className="text-xs text-[#A8A298]">Showcased Honorees</p>
           <p className="font-mono tabular-nums mt-2 text-3xl font-medium text-[#F5F2EB]">
             {nominees.length}
           </p>
@@ -195,22 +215,69 @@ export function ShowcaseView({
           </p>
         </div>
         <div className="p-6">
-          <p className="text-xs text-[#A8A298]">Submission Window</p>
-          <p className="mt-2 text-lg font-medium text-[#F5F2EB]">
-            {settings?.nominationsOpen ? 'Open for 2026' : 'Closed'}
+          <p className="text-xs text-[#A8A298]">Parliamentary Venue</p>
+          <p className="mt-2 text-base font-medium text-[#F5F2EB]">
+            Palace of Westminster
           </p>
         </div>
       </section>
 
+      {/* Official IIW Portal & Heritage Strip */}
+      <section className="mt-8 flex flex-wrap items-center justify-between gap-4 border border-[#9E1B32]/30 bg-[#16151B] px-6 py-4 text-xs">
+        <div className="flex flex-wrap items-center gap-3 text-[#D6D1C7]">
+          <span className="font-semibold text-[#D4AF37]">
+            Inspiring Indian Women (IIW)
+          </span>
+          <span aria-hidden="true">·</span>
+          <span>Empowering women in the UK &amp; globally</span>
+          <span aria-hidden="true">·</span>
+          <span>Two-round independent jury &amp; public Popular Choice selection</span>
+        </div>
+        <div className="flex flex-wrap items-center gap-5">
+          <a
+            href="https://inspiringindianwomen.org/"
+            target="_blank"
+            rel="noreferrer"
+            className="text-[#A8A298] hover:text-[#F5F2EB] whitespace-nowrap shrink-0"
+          >
+            IIW Home
+          </a>
+          <a
+            href="https://inspiringindianwomen.org/awards/"
+            target="_blank"
+            rel="noreferrer"
+            className="text-[#D4AF37] hover:text-[#E5C158] whitespace-nowrap shrink-0"
+          >
+            Official Awards Page
+          </a>
+          <a
+            href="https://inspiringindianwomen.org/about-us/"
+            target="_blank"
+            rel="noreferrer"
+            className="text-[#A8A298] hover:text-[#F5F2EB] whitespace-nowrap shrink-0"
+          >
+            About IIW
+          </a>
+          <a
+            href="https://inspiringindianwomen.org/events/"
+            target="_blank"
+            rel="noreferrer"
+            className="text-[#A8A298] hover:text-[#F5F2EB] whitespace-nowrap shrink-0"
+          >
+            Events
+          </a>
+        </div>
+      </section>
+
       {/* Nominee Showcase Gallery */}
-      <section className="mt-16">
-        <div className="flex flex-col gap-6 border-b border-white/10 pb-6 md:flex-row md:items-end md:justify-between">
+      <section className="mt-14">
+        <div className="flex flex-col gap-6 border-b border-white/10 pb-6">
           <div>
             <p className="text-xs tracking-[0.16em] text-[#D4AF37] uppercase">
-              Curated Nominee Dossiers
+              She Inspires Roll of Honour
             </p>
             <h2 className="font-editorial mt-2 text-3xl font-medium text-[#F5F2EB] md:text-4xl">
-              2026 Honoree Showcase
+              Nominees &amp; Parliamentary Honorees
             </h2>
           </div>
 
@@ -220,8 +287,8 @@ export function ShowcaseView({
               onClick={() => setSelectedCategory('all')}
               className={`px-3.5 py-2 text-xs font-medium transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
                 selectedCategory === 'all'
-                  ? 'bg-[#D4AF37] text-[#0B0B0D]'
-                  : 'border border-white/15 bg-[#16161B] text-[#A8A298] hover:text-[#F5F2EB]'
+                  ? 'bg-[#D4AF37] text-[#0B0B0E]'
+                  : 'border border-white/15 bg-[#16151B] text-[#A8A298] hover:text-[#F5F2EB]'
               }`}
             >
               All Categories
@@ -233,8 +300,8 @@ export function ShowcaseView({
                 onClick={() => setSelectedCategory(cat.id)}
                 className={`px-3.5 py-2 text-xs font-medium transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
                   selectedCategory === cat.id
-                    ? 'bg-[#D4AF37] text-[#0B0B0D]'
-                    : 'border border-white/15 bg-[#16161B] text-[#A8A298] hover:text-[#F5F2EB]'
+                    ? 'bg-[#D4AF37] text-[#0B0B0E]'
+                    : 'border border-white/15 bg-[#16151B] text-[#A8A298] hover:text-[#F5F2EB]'
                 }`}
               >
                 {cat.name}
@@ -246,16 +313,16 @@ export function ShowcaseView({
         {!settings?.showcasePublished ? (
           <div className="mt-10 border border-white/10 bg-[#111115] p-12 text-center">
             <h3 className="font-editorial text-2xl text-[#F5F2EB]">
-              Showcase Preparing for Release
+              Honoree Gallery Preparing for Release
             </h3>
             <p className="mx-auto mt-3 max-w-lg text-sm text-[#A8A298]">
-              The 2026 nominee exhibition is currently being curated by the Awards
-              Committee. Nominations remain open for submissions.
+              The IIW She Inspires Awards roll of honour is being curated by the
+              Awards Committee. Nominations remain open.
             </p>
             <button
               type="button"
               onClick={() => onNavigate('nominate')}
-              className="mt-6 px-5 py-2.5 text-xs font-semibold bg-[#D4AF37] text-[#0B0B0D] hover:bg-[#E5C158] cursor-pointer"
+              className="mt-6 px-5 py-2.5 text-xs font-semibold bg-[#D4AF37] text-[#0B0B0E] hover:bg-[#E5C158] cursor-pointer"
             >
               Submit a Nomination
             </button>
@@ -266,15 +333,15 @@ export function ShowcaseView({
               No Approved Nominees in This Category Yet
             </h3>
             <p className="mx-auto mt-3 max-w-lg text-sm text-[#A8A298]">
-              Be the first to recognize an outstanding corporate leader in this
+              Nominate an inspiring woman making an extraordinary contribution in this
               category.
             </p>
             <button
               type="button"
               onClick={() => onNavigate('nominate')}
-              className="mt-6 px-5 py-2.5 text-xs font-semibold bg-[#D4AF37] text-[#0B0B0D] hover:bg-[#E5C158] cursor-pointer"
+              className="mt-6 px-5 py-2.5 text-xs font-semibold bg-[#D4AF37] text-[#0B0B0E] hover:bg-[#E5C158] cursor-pointer"
             >
-              Nominate a Leader
+              Nominate Now
             </button>
           </div>
         ) : (
@@ -282,7 +349,7 @@ export function ShowcaseView({
             {filteredNominees.map((nominee, idx) => (
               <article
                 key={nominee.id}
-                className="flex flex-col border border-white/10 bg-[#111115] transition-colors hover:border-[#D4AF37]/40"
+                className="flex flex-col border border-white/10 bg-[#111115] transition-colors hover:border-[#D4AF37]/45"
               >
                 <div className="p-5 pb-0">
                   <PortraitFrame src={nominee.portraitUrl} name={nominee.nomineeName} />
@@ -315,7 +382,7 @@ export function ShowcaseView({
                       onClick={() => setDossierNominee(nominee)}
                       className="text-xs font-semibold text-[#F5F2EB] hover:text-[#D4AF37] transition-colors whitespace-nowrap shrink-0 cursor-pointer"
                     >
-                      Inspect Dossier
+                      Read Story
                     </button>
 
                     <div className="flex items-center gap-4">
@@ -347,14 +414,14 @@ export function ShowcaseView({
         <div
           role="dialog"
           aria-modal="true"
-          aria-label={`Dossier for ${dossierNominee.nomineeName}`}
+          aria-label={`Story for ${dossierNominee.nomineeName}`}
           className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-4 backdrop-blur-sm"
         >
           <div className="relative max-h-[90vh] w-full max-w-4xl overflow-y-auto border border-[#D4AF37]/30 bg-[#111115] p-6 md:p-10">
             <button
               type="button"
               onClick={() => setDossierNominee(null)}
-              aria-label="Close dossier"
+              aria-label="Close nominee story"
               className="absolute right-5 top-5 flex h-10 w-10 items-center justify-center border border-white/15 text-[#A8A298] hover:text-[#F5F2EB] cursor-pointer"
             >
               <X className="h-5 w-5" />
@@ -382,12 +449,12 @@ export function ShowcaseView({
                   {dossierNominee.nomineeName}
                 </h2>
                 <p className="mt-1 text-base text-[#D6D1C7]">
-                  {dossierNominee.nomineeTitle} at {dossierNominee.nomineeOrg}
+                  {dossierNominee.nomineeTitle} · {dossierNominee.nomineeOrg}
                 </p>
 
                 <div className="mt-6 border-t border-white/10 pt-5">
                   <h3 className="text-xs tracking-wider text-[#A8A298] uppercase">
-                    Executive Impact Citation
+                    Inspirational Impact
                   </h3>
                   <p className="mt-2 text-sm leading-relaxed text-[#F5F2EB]">
                     {dossierNominee.impactSummary}
@@ -396,7 +463,7 @@ export function ShowcaseView({
 
                 <div className="mt-6 border-t border-white/10 pt-5">
                   <h3 className="text-xs tracking-wider text-[#A8A298] uppercase">
-                    Key Measurable Achievements
+                    Key Contributions
                   </h3>
                   <div className="mt-2 whitespace-pre-line text-sm leading-relaxed text-[#D6D1C7]">
                     {dossierNominee.keyAchievements}
@@ -415,7 +482,7 @@ export function ShowcaseView({
                       rel="noreferrer"
                       className="inline-flex items-center gap-1.5 text-[#D4AF37] hover:text-[#E5C158]"
                     >
-                      <span>Executive Profile</span>
+                      <span>Profile / Reference</span>
                       <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
                     </a>
                   )}
@@ -429,7 +496,7 @@ export function ShowcaseView({
                       setDossierNominee(null);
                       onSelectNomineeForVote(target);
                     }}
-                    className="inline-flex items-center gap-2 bg-[#D4AF37] px-5 py-2.5 text-xs font-semibold text-[#0B0B0D] hover:bg-[#E5C158] cursor-pointer"
+                    className="inline-flex items-center gap-2 bg-[#D4AF37] px-5 py-2.5 text-xs font-semibold text-[#0B0B0E] hover:bg-[#E5C158] cursor-pointer"
                   >
                     <Share2 className="h-3.5 w-3.5" aria-hidden="true" />
                     <span>Vote &amp; Share Card</span>
@@ -445,7 +512,7 @@ export function ShowcaseView({
                     }}
                     className="border border-white/15 px-5 py-2.5 text-xs font-medium text-[#F5F2EB] hover:border-[#D4AF37] cursor-pointer"
                   >
-                    Open in Stage Presentation
+                    Open in Stage Deck
                   </button>
                 </div>
               </div>
@@ -454,25 +521,25 @@ export function ShowcaseView({
         </div>
       )}
 
-      {/* Full-Screen Stage Presentation Deck */}
+      {/* Full-Screen Westminster Stage Presentation Deck */}
       {activeSlide && presentationIndex !== null && (
         <div
           role="dialog"
           aria-modal="true"
-          aria-label="Gala Stage Presentation"
+          aria-label="Westminster Stage Presentation"
           className="fixed inset-0 z-50 flex flex-col justify-between bg-[#08080A] p-6 md:p-12"
         >
           {/* Stage Header */}
-          <div className="mx-auto flex w-full max-w-[1320px] items-center justify-between border-b border-[#D4AF37]/20 pb-4">
+          <div className="mx-auto flex w-full max-w-[1320px] items-center justify-between border-b border-[#9E1B32]/40 pb-4">
             <div className="flex items-center gap-4">
               <span className="font-editorial text-xl font-medium text-[#D4AF37]">
-                {settings?.title ?? 'Aurelia Leadership Awards'}
+                {settings?.title ?? 'IIW She Inspires Awards'}
               </span>
               <span aria-hidden="true" className="text-white/20">
                 /
               </span>
               <span className="text-xs tracking-widest text-[#A8A298] uppercase">
-                Stage Presentation
+                Palace of Westminster Showcase
               </span>
             </div>
 
@@ -535,7 +602,7 @@ export function ShowcaseView({
                 {activeSlide.nomineeTitle} · {activeSlide.nomineeOrg}
               </p>
 
-              <div className="mt-8 border-t border-[#D4AF37]/20 pt-6">
+              <div className="mt-8 border-t border-[#9E1B32]/40 pt-6">
                 <p className="text-base leading-relaxed text-[#F5F2EB] md:text-lg">
                   {activeSlide.impactSummary}
                 </p>
@@ -550,7 +617,7 @@ export function ShowcaseView({
           {/* Stage Footer Controls */}
           <div className="mx-auto flex w-full max-w-[1320px] items-center justify-between border-t border-white/10 pt-4">
             <p className="hidden text-xs text-[#A8A298] sm:block">
-              Use Arrow keys to navigate slides · Space to toggle Auto-Play · Esc to exit
+              Arrow keys to navigate · Space for Auto-Play · Esc to exit
             </p>
             <div className="flex items-center gap-3 ml-auto">
               <button
@@ -573,9 +640,9 @@ export function ShowcaseView({
                     (presentationIndex + 1) % filteredNominees.length,
                   )
                 }
-                className="inline-flex items-center gap-2 bg-[#D4AF37] px-4 py-2 text-xs font-semibold text-[#0B0B0D] hover:bg-[#E5C158] cursor-pointer"
+                className="inline-flex items-center gap-2 bg-[#D4AF37] px-4 py-2 text-xs font-semibold text-[#0B0B0E] hover:bg-[#E5C158] cursor-pointer"
               >
-                <span>Next Nominee</span>
+                <span>Next Honoree</span>
                 <ArrowRight className="h-4 w-4" aria-hidden="true" />
               </button>
             </div>

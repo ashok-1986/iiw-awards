@@ -213,17 +213,17 @@ export function NominationFormView({
 
   return (
     <div className="mx-auto max-w-[1100px] px-6 py-12">
-      <div className="border-b border-white/10 pb-8">
+      <div className="border-b border-[#9E1B32]/40 pb-8">
         <p className="text-xs tracking-[0.16em] text-[#D4AF37] uppercase">
-          2026 Call for Nominations
+          IIW She Inspires Awards · International Women’s Day
         </p>
         <h1 className="font-editorial mt-2 text-4xl font-semibold text-[#F5F2EB] md:text-5xl">
-          Nominate a Corporate Leader
+          Nominate an Inspiring Woman
         </h1>
         <p className="mt-3 max-w-2xl text-sm leading-relaxed text-[#A8A298]">
-          Submit a self-nomination or recognize a peer executive. Contact emails and
-          phone numbers are kept strictly confidential for Awards Committee and Winner
-          notification purposes.
+          Acknowledge ordinary women doing extraordinary work across the UK and
+          globally. Submit a self-nomination or nominate someone inspiring—personal
+          emails and phone numbers remain confidential to the IIW Awards Committee.
         </p>
       </div>
 
@@ -309,35 +309,35 @@ export function NominationFormView({
                   required
                   value={nomineeName}
                   onChange={(e) => setNomineeName(e.target.value)}
-                  placeholder="e.g., Elena Rostova"
+                  placeholder="e.g., Ananya Deshmukh"
                   className="mt-2 w-full border border-white/15 bg-[#0B0B0D] px-4 py-2.5 text-sm text-[#F5F2EB] placeholder:text-[#A8A298]/50 focus:border-[#D4AF37] focus:outline-none"
                 />
               </div>
 
               <div>
                 <label className="block text-xs font-medium text-[#A8A298]">
-                  Executive Title / Role *
+                  Role, Profession, or Vocation *
                 </label>
                 <input
                   type="text"
                   required
                   value={nomineeTitle}
                   onChange={(e) => setNomineeTitle(e.target.value)}
-                  placeholder="e.g., Chief Executive Officer"
+                  placeholder="e.g., Founder & Community Mentor"
                   className="mt-2 w-full border border-white/15 bg-[#0B0B0D] px-4 py-2.5 text-sm text-[#F5F2EB] placeholder:text-[#A8A298]/50 focus:border-[#D4AF37] focus:outline-none"
                 />
               </div>
 
               <div>
                 <label className="block text-xs font-medium text-[#A8A298]">
-                  Organization / Company *
+                  Organization, Community Group, or City *
                 </label>
                 <input
                   type="text"
                   required
                   value={nomineeOrg}
                   onChange={(e) => setNomineeOrg(e.target.value)}
-                  placeholder="e.g., Helios Meridian Holdings"
+                  placeholder="e.g., Harrow Women’s Circle, London"
                   className="mt-2 w-full border border-white/15 bg-[#0B0B0D] px-4 py-2.5 text-sm text-[#F5F2EB] placeholder:text-[#A8A298]/50 focus:border-[#D4AF37] focus:outline-none"
                 />
               </div>

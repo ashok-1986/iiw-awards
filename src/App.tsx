@@ -176,9 +176,9 @@ export default function App() {
   };
 
   return (
-    <div className="flex min-h-screen flex-col bg-[#0B0B0D] text-[#F5F2EB]">
+    <div className="flex min-h-screen flex-col bg-[#0B0B0E] text-[#F5F2EB]">
       <TopBar
-        brandTitle={settings?.title ?? 'Aurelia Leadership Awards'}
+        brandTitle={settings?.title ?? 'IIW She Inspires Awards'}
         activeView={activeView}
         onNavigate={(v) => navigateTo(v)}
         session={session}
@@ -207,7 +207,7 @@ export default function App() {
 
         {loadingPublic ? (
           <div className="mx-auto max-w-[1320px] px-6 py-24 text-center text-sm text-[#A8A298]">
-            Preparing the 2026 Leadership Awards Showcase...
+            Preparing the IIW She Inspires Awards Showcase...
           </div>
         ) : (
           <>
@@ -283,54 +283,104 @@ export default function App() {
         )}
       </main>
 
-      <footer className="mt-20 border-t border-white/10 bg-[#08080A] py-10 no-print">
-        <div className="mx-auto flex max-w-[1320px] flex-col items-start justify-between gap-6 px-6 md:flex-row md:items-center">
+      <footer className="mt-20 border-t border-[#9E1B32]/40 bg-[#08080A] py-12 no-print">
+        <div className="mx-auto flex max-w-[1320px] flex-col justify-between gap-8 px-6 lg:flex-row lg:items-center">
           <div>
-            <p className="font-editorial text-lg font-medium text-[#F5F2EB]">
-              {settings?.title ?? 'Aurelia Leadership Awards'}
+            <p className="font-editorial text-xl font-medium text-[#D4AF37]">
+              {settings?.title ?? 'IIW She Inspires Awards'}
+            </p>
+            <p className="mt-1 text-xs text-[#D6D1C7]">
+              Organized by Inspiring Indian Women (IIW) · Hosted by Hon. MP
+              Padmashree Mr Bob Blackman &amp; Hon. MP Ms Joy Morrissey
             </p>
             <p className="mt-1 text-xs text-[#A8A298]">
-              {settings?.venueName ?? 'The Conservatory at Fairmont Nob Hill'} ·{' '}
-              {settings?.ceremonyDate ?? 'November 19, 2026'}
+              {settings?.venueName ??
+                'Historic Grand Hall, Palace of Westminster (Houses of Parliament)'}{' '}
+              · {settings?.ceremonyDate ?? 'International Women’s Day'}
             </p>
           </div>
 
-          <div className="flex flex-wrap items-center gap-6 text-xs text-[#A8A298]">
-            <button
-              type="button"
-              onClick={() => navigateTo('showcase')}
-              className="hover:text-[#F5F2EB] cursor-pointer"
-            >
-              Showcase
-            </button>
-            <button
-              type="button"
-              onClick={() => navigateTo('nominate')}
-              className="hover:text-[#F5F2EB] cursor-pointer"
-            >
-              Nominate
-            </button>
-            <button
-              type="button"
-              onClick={() => navigateTo('vote')}
-              className="hover:text-[#F5F2EB] cursor-pointer"
-            >
-              Popular Choice
-            </button>
-            <button
-              type="button"
-              onClick={() => navigateTo('jury')}
-              className="hover:text-[#F5F2EB] cursor-pointer"
-            >
-              Jury Portal
-            </button>
-            <button
-              type="button"
-              onClick={() => navigateTo('rsvp')}
-              className="hover:text-[#F5F2EB] cursor-pointer"
-            >
-              Winner RSVP
-            </button>
+          <div className="flex flex-col gap-3 lg:items-end">
+            <div className="flex flex-wrap items-center gap-5 text-xs text-[#D6D1C7]">
+              <button
+                type="button"
+                onClick={() => navigateTo('showcase')}
+                className="hover:text-[#D4AF37] cursor-pointer"
+              >
+                Showcase
+              </button>
+              <button
+                type="button"
+                onClick={() => navigateTo('nominate')}
+                className="hover:text-[#D4AF37] cursor-pointer"
+              >
+                Nominate
+              </button>
+              <button
+                type="button"
+                onClick={() => navigateTo('vote')}
+                className="hover:text-[#D4AF37] cursor-pointer"
+              >
+                Popular Choice
+              </button>
+              <button
+                type="button"
+                onClick={() => navigateTo('jury')}
+                className="hover:text-[#D4AF37] cursor-pointer"
+              >
+                Jury Portal
+              </button>
+              <button
+                type="button"
+                onClick={() => navigateTo('rsvp')}
+                className="hover:text-[#D4AF37] cursor-pointer"
+              >
+                Winner RSVP
+              </button>
+            </div>
+
+            <div className="flex flex-wrap items-center gap-5 text-xs text-[#A8A298]">
+              <a
+                href="https://inspiringindianwomen.org/"
+                target="_blank"
+                rel="noreferrer"
+                className="hover:text-[#F5F2EB]"
+              >
+                inspiringindianwomen.org
+              </a>
+              <a
+                href="https://inspiringindianwomen.org/awards/"
+                target="_blank"
+                rel="noreferrer"
+                className="text-[#D4AF37] hover:text-[#E5C158]"
+              >
+                IIW Awards Page
+              </a>
+              <a
+                href="https://inspiringindianwomen.org/about-us/"
+                target="_blank"
+                rel="noreferrer"
+                className="hover:text-[#F5F2EB]"
+              >
+                About IIW
+              </a>
+              <a
+                href="https://inspiringindianwomen.org/events/"
+                target="_blank"
+                rel="noreferrer"
+                className="hover:text-[#F5F2EB]"
+              >
+                Events
+              </a>
+              <a
+                href="https://inspiringindianwomen.org/contact-us/"
+                target="_blank"
+                rel="noreferrer"
+                className="hover:text-[#F5F2EB]"
+              >
+                Contact IIW
+              </a>
+            </div>
           </div>
         </div>
       </footer>

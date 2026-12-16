@@ -113,14 +113,15 @@ export function WinnerRsvpView({ initialCode }: WinnerRsvpViewProps) {
     <div className="mx-auto max-w-[960px] px-6 py-12">
       <div className="border-b border-white/10 pb-8 no-print">
         <p className="text-xs tracking-[0.16em] text-[#D4AF37] uppercase">
-          Laureate Gala Invitation
+          Palace of Westminster · International Women’s Day
         </p>
         <h1 className="font-editorial mt-2 text-4xl font-semibold text-[#F5F2EB] md:text-5xl">
           Winner Invitation &amp; RSVP
         </h1>
         <p className="mt-3 max-w-2xl text-sm text-[#A8A298]">
-          Enter your personal honoree invitation code to view your black-tie ceremony
-          credentials, confirm attendance, and register seating and dietary preferences.
+          Enter your personal IIW She Inspires Awards invitation code to view your
+          Houses of Parliament pass, confirm attendance, and share guest or dietary
+          details.
         </p>
 
         <form onSubmit={handleLookupSubmit} className="mt-6 flex flex-wrap gap-3">
@@ -128,21 +129,21 @@ export function WinnerRsvpView({ initialCode }: WinnerRsvpViewProps) {
             type="text"
             value={codeInput}
             onChange={(e) => setCodeInput(e.target.value)}
-            placeholder="Enter invitation code (e.g., AUR-GALA-2026)"
+            placeholder="Enter invitation code (e.g., IIW-GALA-2027)"
             className="min-w-[260px] flex-1 border border-white/15 bg-[#111115] px-4 py-3 font-mono text-sm text-[#F5F2EB] placeholder:text-[#A8A298]/50 focus:border-[#D4AF37] focus:outline-none"
           />
           <button
             type="submit"
             disabled={loading || !codeInput.trim()}
-            className="bg-[#D4AF37] px-6 py-3 text-xs font-semibold text-[#0B0B0D] hover:bg-[#E5C158] cursor-pointer disabled:opacity-50"
+            className="bg-[#D4AF37] px-6 py-3 text-xs font-semibold text-[#0B0B0E] hover:bg-[#E5C158] cursor-pointer disabled:opacity-50"
           >
             {loading ? 'Locating...' : 'Open Invitation'}
           </button>
           <button
             type="button"
             onClick={() => {
-              setCodeInput('AUR-GALA-2026');
-              void lookupInvite('AUR-GALA-2026');
+              setCodeInput('IIW-GALA-2027');
+              void lookupInvite('IIW-GALA-2027');
             }}
             className="border border-white/15 px-4 py-3 text-xs font-medium text-[#A8A298] hover:text-[#F5F2EB] cursor-pointer"
           >
@@ -165,11 +166,11 @@ export function WinnerRsvpView({ initialCode }: WinnerRsvpViewProps) {
           {/* Black-Tie Embossed Invitation / Printable Gala Pass */}
           <section className="border border-[#D4AF37]/40 bg-[#111115] p-8 md:p-12">
             <div className="border border-[#D4AF37]/20 bg-[#0B0B0D] p-8 md:p-10">
-              <div className="flex flex-wrap items-center justify-between gap-4 border-b border-[#D4AF37]/20 pb-6">
+              <div className="flex flex-wrap items-center justify-between gap-4 border-b border-[#9E1B32]/40 pb-6">
                 <div className="flex items-center gap-3">
                   <Award className="h-6 w-6 text-[#D4AF37]" aria-hidden="true" />
                   <span className="font-editorial text-xl font-medium text-[#D4AF37]">
-                    {settings?.title ?? 'Aurelia Leadership Awards'}
+                    {settings?.title ?? 'IIW She Inspires Awards'}
                   </span>
                 </div>
                 <span className="font-mono text-xs text-[#A8A298]">
@@ -179,7 +180,7 @@ export function WinnerRsvpView({ initialCode }: WinnerRsvpViewProps) {
 
               <div className="py-8 text-center">
                 <p className="text-xs tracking-[0.2em] text-[#D4AF37] uppercase">
-                  The Board of Governors Cordially Invites
+                  Inspiring Indian Women (IIW) · Hosted by Hon. MP Padmashree Mr Bob Blackman &amp; Hon. MP Ms Joy Morrissey
                 </p>
                 <h2 className="font-editorial mt-4 text-4xl font-semibold text-[#F5F2EB] md:text-5xl">
                   {invite.honoreeName}
@@ -188,37 +189,40 @@ export function WinnerRsvpView({ initialCode }: WinnerRsvpViewProps) {
                   {invite.honoreeTitle} · {invite.honoreeOrg}
                 </p>
 
-                <div className="mx-auto my-6 h-px w-28 bg-[#D4AF37]/40" />
+                <div className="mx-auto my-6 h-px w-28 bg-[#9E1B32]" />
 
                 <p className="text-sm text-[#A8A298]">
-                  Honored Laureate in the Category of
+                  Felicitated at the Houses of Parliament in the Category of
                 </p>
                 <p className="font-editorial mt-1 text-2xl font-medium text-[#D4AF37]">
                   {invite.categoryName}
                 </p>
               </div>
 
-              <div className="grid grid-cols-1 gap-6 border-t border-[#D4AF37]/20 pt-6 text-sm sm:grid-cols-3">
+              <div className="grid grid-cols-1 gap-6 border-t border-[#9E1B32]/40 pt-6 text-sm sm:grid-cols-3">
                 <div>
-                  <p className="text-xs text-[#A8A298]">Date &amp; Time</p>
+                  <p className="text-xs text-[#A8A298]">Occasion &amp; Date</p>
                   <p className="mt-1 text-[#F5F2EB]">
-                    {settings?.ceremonyDate ?? 'Thursday, November 19, 2026 · 7:00 PM'}
+                    {settings?.ceremonyDate ??
+                      'March 2027 · International Women’s Day'}
                   </p>
                 </div>
                 <div>
-                  <p className="text-xs text-[#A8A298]">Venue</p>
+                  <p className="text-xs text-[#A8A298]">Parliamentary Venue</p>
                   <p className="mt-1 text-[#F5F2EB]">
-                    {settings?.venueName ?? 'The Conservatory at Fairmont Nob Hill'}
+                    {settings?.venueName ??
+                      'Historic Grand Hall, Palace of Westminster'}
                   </p>
                   <p className="text-xs text-[#A8A298]">
-                    {settings?.venueAddress ?? 'San Francisco, California'}
+                    {settings?.venueAddress ?? 'London SW1A 0AA, United Kingdom'}
                   </p>
                 </div>
                 <div>
                   <p className="text-xs text-[#A8A298]">Seating &amp; Attire</p>
                   <p className="mt-1 text-[#F5F2EB]">{invite.tableNumber}</p>
                   <p className="text-xs text-[#A8A298]">
-                    {settings?.dressCode ?? 'Black Tie Optional'}
+                    {settings?.dressCode ??
+                      'Formal Evening or Traditional Silk Attire'}
                   </p>
                 </div>
               </div>
