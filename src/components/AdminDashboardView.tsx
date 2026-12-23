@@ -881,7 +881,7 @@ export function AdminDashboardView({
                           </span>
                         </td>
                         <td className="px-4 py-3.5 text-[#6E6164]">
-                          {inv.guestName ? `Guest: ${inv.guestName}` : 'No guest'}
+                          {inv.guestName ? `Guests: ${[inv.guestName, inv.guestName2].filter(Boolean).join(', ')}` : 'No guest'}
                           {inv.dietaryNotes ? ` · ${inv.dietaryNotes}` : ''}
                         </td>
                         <td className="px-4 py-3.5 text-right">

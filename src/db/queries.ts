@@ -393,11 +393,22 @@ export async function getWinnerInviteByCode(inviteCodeRaw: string) {
     if (!invite) return null;
 
     const [settings] = await db.select().from(eventSettings).limit(1);
-    return { invite, settings: settings ?? null };
+    const isMinor = await isMinorNomination(invite.nominationId);
+    return { invite: { ...invite, isMinor }, settings: settings ?? null };
   } catch (error) {
     console.error('Failed to load winner invite:', error);
     throw new Error('Unable to load invitation.', { cause: error });
   }
+}
+
+// Under-18 is recorded on the nomination consent. Older rows without one count as adult.
+export async function isMinorNomination(nominationId: number) {
+  const [row] = await db
+    .select({ isMinor: nominationConsents.isMinor })
+    .from(nominationConsents)
+    .where(eq(nominationConsents.nominationId, nominationId))
+    .limit(1);
+  return row?.isMinor ?? false;
 }
 
 export async function submitWinnerRsvp(
@@ -405,6 +416,7 @@ export async function submitWinnerRsvp(
   payload: {
     rsvpStatus: 'attending' | 'attending_with_guest' | 'declined';
     guestName?: string;
+    guestName2?: string;
     dietaryNotes?: string;
     specialRequests?: string;
   },
@@ -418,6 +430,10 @@ export async function submitWinnerRsvp(
         guestName:
           payload.rsvpStatus === 'attending_with_guest'
             ? payload.guestName?.trim() || null
+            : null,
+        guestName2:
+          payload.rsvpStatus === 'attending_with_guest'
+            ? payload.guestName2?.trim() || null
             : null,
         dietaryNotes: payload.dietaryNotes?.trim() || null,
         specialRequests: payload.specialRequests?.trim() || null,

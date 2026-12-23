@@ -2,6 +2,7 @@
 
 1. Back up the database.
 2. Run `migrations/001_nomination_consents.sql`. Nominations fail without this table.
+   Then run `migrations/002_rsvp_second_guest.sql`.
 3. Set `SESSION_SECRET` (16+ random characters).
 4. Deploy this branch.
 5. `npx tsx scripts/cleanup-demo.ts` to preview, then add `--apply`.

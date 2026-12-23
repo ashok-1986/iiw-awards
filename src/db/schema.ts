@@ -142,6 +142,7 @@ export const winnerInvites = pgTable('winner_invites', {
   tableNumber: text('table_number').notNull().default('VIP Table 1'),
   rsvpStatus: text('rsvp_status').notNull().default('pending'),
   guestName: text('guest_name'),
+  guestName2: text('guest_name_2'), // only for winners under 18
   dietaryNotes: text('dietary_notes'),
   specialRequests: text('special_requests'),
   respondedAt: timestamp('responded_at'),

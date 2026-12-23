@@ -17,6 +17,7 @@ export function WinnerRsvpView({ initialCode }: WinnerRsvpViewProps) {
     'attending' | 'attending_with_guest' | 'declined'
   >('attending');
   const [guestName, setGuestName] = useState('');
+  const [guestName2, setGuestName2] = useState('');
   const [dietaryNotes, setDietaryNotes] = useState('');
   const [specialRequests, setSpecialRequests] = useState('');
   const [saving, setSaving] = useState(false);
@@ -46,8 +47,11 @@ export function WinnerRsvpView({ initialCode }: WinnerRsvpViewProps) {
       setSettings(data.settings ?? null);
       if (data.invite.rsvpStatus !== 'pending') {
         setRsvpStatus(data.invite.rsvpStatus);
+      } else {
+        setRsvpStatus(data.invite.isMinor ? 'attending_with_guest' : 'attending');
       }
       setGuestName(data.invite.guestName ?? '');
+      setGuestName2(data.invite.guestName2 ?? '');
       setDietaryNotes(data.invite.dietaryNotes ?? '');
       setSpecialRequests(data.invite.specialRequests ?? '');
     } catch (err) {
@@ -88,6 +92,7 @@ export function WinnerRsvpView({ initialCode }: WinnerRsvpViewProps) {
           body: JSON.stringify({
             rsvpStatus,
             guestName,
+            guestName2,
             dietaryNotes,
             specialRequests,
           }),
@@ -229,7 +234,7 @@ export function WinnerRsvpView({ initialCode }: WinnerRsvpViewProps) {
                       {invite.rsvpStatus === 'attending'
                         ? 'Confirmed Attending'
                         : invite.rsvpStatus === 'attending_with_guest'
-                          ? `Confirmed with Guest (${invite.guestName || 'Guest'})`
+                          ? `Confirmed with ${[invite.guestName, invite.guestName2].filter(Boolean).join(' and ') || 'Guest'}`
                           : 'Unable to Attend'}
                     </span>
                   </div>
@@ -259,10 +264,10 @@ export function WinnerRsvpView({ initialCode }: WinnerRsvpViewProps) {
               {(
                 [
                   ['attending', 'Attending Solo'],
-                  ['attending_with_guest', 'Attending with 1 Guest'],
+                  ['attending_with_guest', invite.isMinor ? 'Attending with up to 2 Guests' : 'Attending with 1 Guest'],
                   ['declined', 'Unable to Attend'],
                 ] as const
-              ).map(([value, label]) => (
+              ).filter(([value]) => !(invite.isMinor && value === 'attending')).map(([value, label]) => (
                 <button
                   key={value}
                   type="button"
@@ -281,7 +286,7 @@ export function WinnerRsvpView({ initialCode }: WinnerRsvpViewProps) {
             {rsvpStatus === 'attending_with_guest' && (
               <div className="mt-5">
                 <label className="block text-xs font-semibold text-[#4A3F42]">
-                  Guest Full Name *
+                  {invite.isMinor ? 'Parent or Guardian Full Name *' : 'Guest Full Name *'}
                 </label>
                 <input
                   type="text"
@@ -291,6 +296,18 @@ export function WinnerRsvpView({ initialCode }: WinnerRsvpViewProps) {
                   placeholder="Full name for seating & credential badge"
                   className="mt-2 w-full border border-[#D4C5AE] bg-[#FFFDFA] px-4 py-2.5 text-sm text-[#1E1619] focus:border-[#7A1426] focus:outline-none"
                 />
+                {invite.isMinor && (
+                  <label className="mt-4 block text-xs font-semibold text-[#4A3F42]">
+                    Second Guest Full Name (optional)
+                    <input
+                      type="text"
+                      value={guestName2}
+                      onChange={(e) => setGuestName2(e.target.value)}
+                      placeholder="Full name for seating & credential badge"
+                      className="mt-2 w-full border border-[#D4C5AE] bg-[#FFFDFA] px-4 py-2.5 text-sm font-normal text-[#1E1619] focus:border-[#7A1426] focus:outline-none"
+                    />
+                  </label>
+                )}
               </div>
             )}
 

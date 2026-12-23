@@ -418,17 +418,33 @@ app.post('/api/public/rsvp/:inviteCode', rsvpLimit, async (req, res) => {
       return;
     }
 
-    if (
-      rsvpStatus === 'attending_with_guest' &&
-      String(body.guestName ?? '').trim().length < 2
-    ) {
-      res.status(400).json({ error: 'Please provide your guest’s full name.' });
+    const existing = await getWinnerInviteByCode(inviteCode);
+    if (!existing) {
+      res.status(404).json({ error: 'Invitation code not found.' });
+      return;
+    }
+    const { isMinor } = existing.invite;
+    const guestName = String(body.guestName ?? '').trim().slice(0, 140);
+    // Adults get one guest. A second is accepted only for winners under 18.
+    const guestName2 = isMinor ? String(body.guestName2 ?? '').trim().slice(0, 140) : '';
+
+    if (isMinor && rsvpStatus === 'attending') {
+      res.status(400).json({ error: 'A winner under 18 must attend with a parent or guardian.' });
+      return;
+    }
+    if (rsvpStatus === 'attending_with_guest' && guestName.length < 2) {
+      res.status(400).json({
+        error: isMinor
+          ? 'Please provide the parent or guardian’s full name.'
+          : 'Please provide your guest’s full name.',
+      });
       return;
     }
 
     const updated = await submitWinnerRsvp(inviteCode, {
       rsvpStatus: rsvpStatus as 'attending' | 'attending_with_guest' | 'declined',
-      guestName: typeof body.guestName === 'string' ? body.guestName : undefined,
+      guestName,
+      guestName2,
       dietaryNotes:
         typeof body.dietaryNotes === 'string' ? body.dietaryNotes : undefined,
       specialRequests:
@@ -442,7 +458,7 @@ app.post('/api/public/rsvp/:inviteCode', rsvpLimit, async (req, res) => {
       return;
     }
 
-    res.json({ invite: updated });
+    res.json({ invite: { ...updated, isMinor } });
   } catch (error) {
     console.error('POST /api/public/rsvp error:', error);
     res.status(500).json({ error: 'Failed to save RSVP.' });

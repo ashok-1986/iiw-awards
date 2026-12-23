@@ -108,6 +108,8 @@ export interface WinnerInvite {
   tableNumber: string;
   rsvpStatus: 'pending' | 'attending' | 'attending_with_guest' | 'declined';
   guestName: string | null;
+  guestName2: string | null;
+  isMinor?: boolean;
   dietaryNotes: string | null;
   specialRequests: string | null;
   respondedAt: string | null;
