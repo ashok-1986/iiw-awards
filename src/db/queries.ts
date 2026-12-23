@@ -11,7 +11,83 @@ import {
   winnerInvites,
 } from './schema.ts';
 
+import type { DuplicateMatch, NominationStatus } from '../types.ts';
+
 export const BOOTSTRAP_ADMIN_EMAIL = 'verma.86ashok@gmail.com';
+
+export function isNominationsWindowOpen(
+  settings: { nominationsOpen: boolean; nominationsCloseAt?: string | null } | null | undefined,
+): boolean {
+  if (!settings) return true;
+  if (!settings.nominationsOpen) return false;
+  if (settings.nominationsCloseAt && settings.nominationsCloseAt.trim()) {
+    const closeMs = Date.parse(settings.nominationsCloseAt);
+    if (!Number.isNaN(closeMs) && Date.now() >= closeMs) {
+      return false;
+    }
+  }
+  return true;
+}
+
+function normalizeEmail(value: string): string {
+  return value.trim().toLowerCase();
+}
+
+function normalizeName(value: string): string {
+  return value.trim().toLowerCase().replace(/\s+/g, ' ');
+}
+
+function normalizePhone(value: string | null | undefined): string {
+  if (!value) return '';
+  return value.replace(/\D/g, '');
+}
+
+export async function findDuplicateNominations(params: {
+  categoryId: number;
+  nomineeEmail: string;
+  nomineeName: string;
+}) {
+  const emailNorm = normalizeEmail(params.nomineeEmail);
+  const nameNorm = normalizeName(params.nomineeName);
+
+  const existing = await db
+    .select({
+      id: nominations.id,
+      referenceCode: nominations.referenceCode,
+      categoryId: nominations.categoryId,
+      nomineeName: nominations.nomineeName,
+      nomineeEmail: nominations.nomineeEmail,
+      status: nominations.status,
+    })
+    .from(nominations)
+    .where(sql`${nominations.status} != 'archived'`);
+
+  let exactEmailSameCategory: (typeof existing)[number] | null = null;
+  let sameNameSameCategory: (typeof existing)[number] | null = null;
+  let sameEmailOtherCategoryCount = 0;
+
+  for (const row of existing) {
+    const rowEmail = normalizeEmail(row.nomineeEmail);
+    const rowName = normalizeName(row.nomineeName);
+    const sameCat = row.categoryId === params.categoryId;
+
+    if (emailNorm && rowEmail === emailNorm) {
+      if (sameCat) {
+        exactEmailSameCategory = row;
+      } else {
+        sameEmailOtherCategoryCount += 1;
+      }
+    } else if (nameNorm && nameNorm.length >= 4 && rowName === nameNorm && sameCat) {
+      sameNameSameCategory = row;
+    }
+  }
+
+  return {
+    exactEmailSameCategory,
+    sameNameSameCategory,
+    sameEmailOtherCategoryCount,
+  };
+}
 
 export interface ResolvedRole {
   uid: string;
@@ -45,9 +121,12 @@ export async function resolveAndSyncUser(
       .limit(1);
 
     let role: 'admin' | 'jury' | 'member' = 'member';
-    if (isBootstrapAdmin || existingRows[0]?.role === 'admin') {
+    if (
+      !uid.startsWith('jury-local:') &&
+      (isBootstrapAdmin || existingRows[0]?.role === 'admin')
+    ) {
       role = 'admin';
-    } else if (juryRow.length > 0 || existingRows[0]?.role === 'jury') {
+    } else if (juryRow.length > 0) {
       role = 'jury';
     }
 
@@ -82,7 +161,10 @@ export async function resolveAndSyncUser(
   }
 }
 
-export async function getPublicBootstrapData(voterToken?: string) {
+export async function getPublicBootstrapData(
+  voterToken?: string,
+  includeConfidentialNominees = false,
+) {
   try {
     const [settingsRow] = await db.select().from(eventSettings).limit(1);
     const activeCategories = await db
@@ -90,6 +172,23 @@ export async function getPublicBootstrapData(voterToken?: string) {
       .from(categories)
       .where(eq(categories.isActive, true))
       .orderBy(categories.displayOrder, categories.id);
+
+    const effectiveNominationsOpen = isNominationsWindowOpen(settingsRow);
+    const safeSettings = settingsRow
+      ? {
+          ...settingsRow,
+          nominationsOpen: effectiveNominationsOpen,
+        }
+      : null;
+
+    if (!includeConfidentialNominees) {
+      return {
+        settings: safeSettings,
+        categories: activeCategories,
+        nominees: [],
+        votedCategories: {},
+      };
+    }
 
     const categoryMap = new Map(activeCategories.map((c) => [c.id, c.name]));
 
@@ -143,7 +242,7 @@ export async function getPublicBootstrapData(voterToken?: string) {
     }
 
     return {
-      settings: settingsRow ?? null,
+      settings: safeSettings,
       categories: activeCategories,
       nominees: publicNominations.map((n) => ({
         ...n,
@@ -189,7 +288,7 @@ export async function createNominationRecord(input: {
         nomineeName: input.nomineeName,
         nomineeTitle: input.nomineeTitle,
         nomineeOrg: input.nomineeOrg,
-        nomineeEmail: input.nomineeEmail,
+        nomineeEmail: normalizeEmail(input.nomineeEmail),
         nomineePhone: input.nomineePhone || null,
         nomineeLinkedin: input.nomineeLinkedin || null,
         nominatorName: input.nominatorName,
@@ -498,9 +597,23 @@ export async function getAdminDashboardData() {
     }
 
     const allJury = await db
-      .select()
+      .select({
+        id: juryMembers.id,
+        email: juryMembers.email,
+        name: juryMembers.name,
+        title: juryMembers.title,
+        organization: juryMembers.organization,
+        isActive: juryMembers.isActive,
+        accessCodeHash: juryMembers.accessCodeHash,
+        createdAt: juryMembers.createdAt,
+      })
       .from(juryMembers)
       .orderBy(juryMembers.createdAt);
+
+    const safeJury = allJury.map(({ accessCodeHash, ...rest }) => ({
+      ...rest,
+      hasAccessCode: Boolean(accessCodeHash),
+    }));
 
     const allInvites = await db
       .select()
@@ -509,10 +622,68 @@ export async function getAdminDashboardData() {
 
     const inviteByNom = new Map(allInvites.map((inv) => [inv.nominationId, inv]));
 
+    // Compute potential duplicate matches among non-archived submissions
+    const activeNoms = allNominations.filter((n) => n.status !== 'archived');
+    const duplicateMap = new Map<number, DuplicateMatch[]>();
+
+    for (let i = 0; i < activeNoms.length; i += 1) {
+      const a = activeNoms[i];
+      const aEmail = normalizeEmail(a.nomineeEmail);
+      const aName = normalizeName(a.nomineeName);
+      const aPhone = normalizePhone(a.nomineePhone);
+
+      for (let j = i + 1; j < activeNoms.length; j += 1) {
+        const b = activeNoms[j];
+        const bEmail = normalizeEmail(b.nomineeEmail);
+        const bName = normalizeName(b.nomineeName);
+        const bPhone = normalizePhone(b.nomineePhone);
+        const sameCat = a.categoryId === b.categoryId;
+
+        const reasons: DuplicateMatch['reasons'] = [];
+        if (aEmail && bEmail && aEmail === bEmail) {
+          reasons.push(
+            sameCat ? 'same_email_same_category' : 'same_email_other_category',
+          );
+        }
+        if (aName.length >= 4 && aName === bName) {
+          reasons.push(
+            sameCat ? 'same_name_same_category' : 'same_name_other_category',
+          );
+        }
+        if (aPhone.length >= 7 && aPhone === bPhone) {
+          reasons.push('same_phone');
+        }
+
+        if (reasons.length > 0) {
+          const listA = duplicateMap.get(a.id) ?? [];
+          listA.push({
+            id: b.id,
+            referenceCode: b.referenceCode,
+            nomineeName: b.nomineeName,
+            categoryName: catMap.get(b.categoryId) ?? 'She Inspires Honours',
+            status: b.status as NominationStatus,
+            reasons,
+          });
+          duplicateMap.set(a.id, listA);
+
+          const listB = duplicateMap.get(b.id) ?? [];
+          listB.push({
+            id: a.id,
+            referenceCode: a.referenceCode,
+            nomineeName: a.nomineeName,
+            categoryName: catMap.get(a.categoryId) ?? 'She Inspires Honours',
+            status: a.status as NominationStatus,
+            reasons,
+          });
+          duplicateMap.set(b.id, listB);
+        }
+      }
+    }
+
     return {
       settings: settings ?? null,
       categories: allCats,
-      juryMembers: allJury,
+      juryMembers: safeJury,
       winnerInvites: allInvites,
       nominations: allNominations.map((n) => {
         const nomScores = scoresByNom.get(n.id) ?? [];
@@ -534,6 +705,7 @@ export async function getAdminDashboardData() {
           juryAverage: avg,
           juryScores: nomScores,
           winnerInvite: inviteByNom.get(n.id) ?? null,
+          duplicateMatches: duplicateMap.get(n.id) ?? [],
         };
       }),
     };

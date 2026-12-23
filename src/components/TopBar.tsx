@@ -11,93 +11,120 @@ interface TopBarProps {
   onSignOut: () => void;
 }
 
-const NAV_ITEMS: { id: AppView; label: string }[] = [
-  { id: 'showcase', label: 'Showcase' },
-  { id: 'nominate', label: 'Nominate' },
-  { id: 'vote', label: 'Vote' },
-  { id: 'jury', label: 'Jury' },
-  { id: 'rsvp', label: 'RSVP' },
-];
-
 export function TopBar({
   brandTitle,
   activeView,
   onNavigate,
   session,
-  onSignIn,
+  onSignOut,
 }: TopBarProps) {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+
+  const navItems: { id: AppView; label: string }[] = session?.isAdmin
+    ? [
+        { id: 'nominate', label: 'Nominate' },
+        { id: 'jury', label: 'Jury' },
+        { id: 'showcase', label: 'Showcase' },
+        { id: 'vote', label: 'Vote' },
+        { id: 'rsvp', label: 'RSVP' },
+      ]
+    : session?.isJury
+      ? [
+          { id: 'nominate', label: 'Nominate' },
+          { id: 'jury', label: 'Jury' },
+        ]
+      : [{ id: 'nominate', label: 'Nominate' }];
 
   const handlePrimaryAction = () => {
     if (session?.isAdmin) {
       onNavigate('admin');
       return;
     }
-    if (session) {
-      onNavigate('admin');
+    if (session?.isJury) {
+      onNavigate('jury');
       return;
     }
-    onSignIn();
+    onNavigate('jury');
   };
 
   return (
-    <header className="sticky top-0 z-40 border-b border-[#D4AF37]/20 bg-[#0B0B0D]/95 backdrop-blur-sm no-print">
-      <div className="mx-auto flex max-w-[1320px] items-center justify-between gap-8 px-6 py-4">
-        {/* Zone 1: Single text element wordmark */}
+    <header className="royal-gloss-header sticky top-0 z-40 border-b border-[#C59B27]/40 backdrop-blur-md no-print">
+      <div className="h-[3px] w-full bg-gradient-to-r from-[#4A0E1B] via-[#E2BE57] to-[#4A0E1B]" />
+      <div className="mx-auto flex max-w-[1320px] items-center justify-between gap-6 px-6 py-2.5">
+        {/* Zone 1: Transparent client emblem logo */}
         <button
           type="button"
-          onClick={() => onNavigate('showcase')}
-          className="font-editorial text-xl md:text-2xl font-semibold tracking-tight text-[#F5F2EB] hover:text-[#D4AF37] transition-colors whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#D4AF37]"
+          onClick={() => onNavigate('nominate')}
+          aria-label={brandTitle}
+          className="flex items-center shrink-0 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#7A1426]"
         >
-          {brandTitle}
+          <img
+            src="/assets/aistudio/iiw-logo-transparent.png"
+            alt="Inspiring Indian Women (IIW)"
+            className="h-12 w-auto md:h-14 object-contain drop-shadow-[0_2px_4px_rgba(74,14,27,0.12)]"
+          />
         </button>
 
-        {/* Zone 2: 5 concise single-line text nav links */}
+        {/* Zone 2: Role-based navigation (solo Nominate for public visitors) */}
         <nav
           aria-label="Primary Navigation"
           className="hidden md:flex items-center gap-7 text-sm font-medium"
         >
-          {NAV_ITEMS.map((item) => {
+          {navItems.map((item) => {
             const active = activeView === item.id;
             return (
               <button
                 key={item.id}
                 type="button"
                 onClick={() => onNavigate(item.id)}
-                className={`relative py-1.5 whitespace-nowrap shrink-0 transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#D4AF37] ${
+                className={`relative py-1.5 whitespace-nowrap shrink-0 transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#7A1426] ${
                   active
-                    ? 'text-[#D4AF37]'
-                    : 'text-[#A8A298] hover:text-[#F5F2EB]'
+                    ? 'text-[#7A1426] font-semibold'
+                    : 'text-[#6E6164] hover:text-[#1E1619]'
                 }`}
               >
                 {item.label}
                 {active && (
-                  <span className="absolute inset-x-0 -bottom-[17px] h-[2px] bg-[#D4AF37]" />
+                  <span className="absolute inset-x-0 -bottom-[17px] h-[2px] bg-gradient-to-r from-[#C59B27] via-[#E2BE57] to-[#C59B27]" />
                 )}
               </button>
             );
           })}
         </nav>
 
-        {/* Zone 3: 1 primary action button + mobile drawer toggle */}
+        {/* Zone 3: Single primary action button + optional sign out for non-admin jurors */}
         <div className="flex items-center gap-3 shrink-0">
+          {session && !session.isAdmin && (
+            <button
+              type="button"
+              onClick={onSignOut}
+              className="hidden sm:inline-flex px-3 py-2 text-xs font-medium text-[#6E6164] hover:text-[#7A1426] cursor-pointer whitespace-nowrap"
+            >
+              Sign Out
+            </button>
+          )}
+
           <button
             type="button"
             onClick={handlePrimaryAction}
-            className={`px-4 py-2 text-xs font-semibold tracking-wide transition-colors whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#D4AF37] ${
-              activeView === 'admin'
-                ? 'bg-[#E5C158] text-[#0B0B0D]'
-                : 'bg-[#D4AF37] text-[#0B0B0D] hover:bg-[#E5C158]'
+            className={`royal-gloss-btn-crimson px-4 py-2 text-xs font-semibold tracking-wide text-[#FBF8F3] whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#7A1426] ${
+              activeView === 'admin' || activeView === 'jury'
+                ? 'ring-1 ring-[#E2BE57]/70'
+                : ''
             }`}
           >
-            {session ? (session.isAdmin ? 'Admin' : 'Account') : 'Sign In'}
+            {session?.isAdmin
+              ? 'Admin Console'
+              : session?.isJury
+                ? 'Jury Portal'
+                : 'Jury / Admin Sign In'}
           </button>
 
           <button
             type="button"
             aria-label={mobileMenuOpen ? 'Close navigation menu' : 'Open navigation menu'}
             onClick={() => setMobileMenuOpen((prev) => !prev)}
-            className="flex h-10 w-10 items-center justify-center border border-white/15 text-[#F5F2EB] md:hidden cursor-pointer"
+            className="flex h-10 w-10 items-center justify-center border border-[#E0D4C1] bg-[#FFFDFA] text-[#4A0E1B] md:hidden cursor-pointer"
           >
             {mobileMenuOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
           </button>
@@ -107,10 +134,10 @@ export function TopBar({
       {mobileMenuOpen && (
         <nav
           aria-label="Mobile Navigation"
-          className="border-t border-white/10 bg-[#111115] px-6 py-4 md:hidden"
+          className="border-t border-[#E0D4C1] bg-[#FAF6EE] px-6 py-4 md:hidden"
         >
           <div className="flex flex-col gap-2">
-            {NAV_ITEMS.map((item) => {
+            {navItems.map((item) => {
               const active = activeView === item.id;
               return (
                 <button
@@ -122,15 +149,27 @@ export function TopBar({
                   }}
                   className={`flex min-h-[44px] items-center justify-between px-3 text-left text-sm font-medium transition-colors ${
                     active
-                      ? 'bg-[#1D1D24] text-[#D4AF37]'
-                      : 'text-[#F5F2EB] hover:bg-[#16161B]'
+                      ? 'bg-[#F1EAE0] text-[#7A1426] font-semibold'
+                      : 'text-[#1E1619] hover:bg-[#F1EAE0]/60'
                   }`}
                 >
                   <span>{item.label}</span>
-                  {active && <span className="text-xs text-[#D4AF37]">Active</span>}
+                  {active && <span className="text-xs text-[#8C6A12]">Active</span>}
                 </button>
               );
             })}
+            {session && !session.isAdmin && (
+              <button
+                type="button"
+                onClick={() => {
+                  onSignOut();
+                  setMobileMenuOpen(false);
+                }}
+                className="flex min-h-[44px] items-center px-3 text-left text-sm font-medium text-[#6E6164] hover:text-[#7A1426]"
+              >
+                Sign Out ({session.email})
+              </button>
+            )}
           </div>
         </nav>
       )}

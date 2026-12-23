@@ -17,6 +17,7 @@ export interface EventSettings {
   dressCode: string;
   votingOpen: boolean;
   nominationsOpen: boolean;
+  nominationsCloseAt?: string | null;
   showcasePublished: boolean;
   seeded: boolean;
 }
@@ -93,6 +94,7 @@ export interface JuryMember {
   title: string;
   organization: string;
   isActive: boolean;
+  hasAccessCode?: boolean;
 }
 
 export interface WinnerInvite {
@@ -111,6 +113,15 @@ export interface WinnerInvite {
   respondedAt: string | null;
 }
 
+export interface DuplicateMatch {
+  id: number;
+  referenceCode: string;
+  nomineeName: string;
+  categoryName: string;
+  status: NominationStatus;
+  reasons: ('same_email_same_category' | 'same_email_other_category' | 'same_name_same_category' | 'same_name_other_category' | 'same_phone')[];
+}
+
 export interface AdminNomination extends PublicNominee {
   nomineeEmail: string;
   nomineePhone: string | null;
@@ -120,6 +131,7 @@ export interface AdminNomination extends PublicNominee {
   juryAverage: number | null;
   juryScores: JuryScoreRecord[];
   winnerInvite: WinnerInvite | null;
+  duplicateMatches?: DuplicateMatch[];
 }
 
 export interface UserSession {
@@ -129,4 +141,5 @@ export interface UserSession {
   role: 'admin' | 'jury' | 'member';
   isAdmin: boolean;
   isJury: boolean;
+  authMethod?: 'google' | 'access_code';
 }

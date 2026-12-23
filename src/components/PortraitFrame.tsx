@@ -26,11 +26,11 @@ export function PortraitFrame({
   const isMonogram = !src || src.startsWith('monogram:') || failed;
   const monogramLabel = src.startsWith('monogram:')
     ? src.replace('monogram:', '') || initials
-    : initials || 'AL';
+    : initials || 'IIW';
 
   return (
     <div
-      className={`relative overflow-hidden bg-[#16161B] border border-[#D4AF37]/20 ${aspectClass} ${className}`}
+      className={`relative overflow-hidden bg-[#F1EAE0] border border-[#C59B27]/40 ${aspectClass} ${className}`}
     >
       {!isMonogram ? (
         <img
@@ -41,14 +41,14 @@ export function PortraitFrame({
           className="h-full w-full object-cover object-top"
         />
       ) : (
-        <div className="flex h-full w-full flex-col items-center justify-center bg-gradient-to-b from-[#1A1A21] via-[#121217] to-[#0B0B0D] p-6 text-center">
-          <div className="flex h-20 w-20 items-center justify-center border border-[#D4AF37]/40 bg-[#0B0B0D]/80">
-            <span className="font-editorial text-3xl font-medium tracking-wider text-[#D4AF37]">
+        <div className="flex h-full w-full flex-col items-center justify-center bg-gradient-to-b from-[#FAF6EE] via-[#F1EAE0] to-[#E9DFCE] p-6 text-center">
+          <div className="flex h-20 w-20 items-center justify-center border border-[#C59B27]/65 bg-[#FFFDFA] shadow-sm">
+            <span className="font-editorial text-3xl font-semibold tracking-wider text-[#7A1426]">
               {monogramLabel}
             </span>
           </div>
-          <Award className="mt-4 h-4 w-4 text-[#D4AF37]/60" aria-hidden="true" />
-          <span className="mt-2 text-xs tracking-widest text-[#A8A298] uppercase">
+          <Award className="mt-4 h-4 w-4 text-[#8C6A12]" aria-hidden="true" />
+          <span className="mt-2 text-xs tracking-widest text-[#6E6164] uppercase">
             Honoree Dossier
           </span>
         </div>

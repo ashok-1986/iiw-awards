@@ -27,6 +27,7 @@ export const eventSettings = pgTable('event_settings', {
   dressCode: text('dress_code').notNull(),
   votingOpen: boolean('voting_open').notNull().default(true),
   nominationsOpen: boolean('nominations_open').notNull().default(true),
+  nominationsCloseAt: text('nominations_close_at'),
   showcasePublished: boolean('showcase_published').notNull().default(true),
   seeded: boolean('seeded').notNull().default(false),
   updatedAt: timestamp('updated_at').defaultNow().notNull(),
@@ -74,6 +75,7 @@ export const juryMembers = pgTable('jury_members', {
   name: text('name').notNull(),
   title: text('title').notNull(),
   organization: text('organization').notNull(),
+  accessCodeHash: text('access_code_hash'),
   isActive: boolean('is_active').notNull().default(true),
   createdAt: timestamp('created_at').defaultNow().notNull(),
 });

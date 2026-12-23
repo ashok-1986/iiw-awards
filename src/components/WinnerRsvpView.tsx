@@ -111,14 +111,14 @@ export function WinnerRsvpView({ initialCode }: WinnerRsvpViewProps) {
 
   return (
     <div className="mx-auto max-w-[960px] px-6 py-12">
-      <div className="border-b border-white/10 pb-8 no-print">
-        <p className="text-xs tracking-[0.16em] text-[#D4AF37] uppercase">
+      <div className="border-b border-[#C59B27]/40 pb-8 no-print">
+        <p className="text-xs font-semibold tracking-[0.16em] text-[#8C6A12] uppercase">
           Palace of Westminster · International Women’s Day
         </p>
-        <h1 className="font-editorial mt-2 text-4xl font-semibold text-[#F5F2EB] md:text-5xl">
+        <h1 className="font-editorial mt-2 text-4xl font-semibold text-[#1E1619] md:text-5xl">
           Winner Invitation &amp; RSVP
         </h1>
-        <p className="mt-3 max-w-2xl text-sm text-[#A8A298]">
+        <p className="mt-3 max-w-2xl text-sm text-[#4A3F42]">
           Enter your personal IIW She Inspires Awards invitation code to view your
           Houses of Parliament pass, confirm attendance, and share guest or dietary
           details.
@@ -130,12 +130,12 @@ export function WinnerRsvpView({ initialCode }: WinnerRsvpViewProps) {
             value={codeInput}
             onChange={(e) => setCodeInput(e.target.value)}
             placeholder="Enter invitation code (e.g., IIW-GALA-2027)"
-            className="min-w-[260px] flex-1 border border-white/15 bg-[#111115] px-4 py-3 font-mono text-sm text-[#F5F2EB] placeholder:text-[#A8A298]/50 focus:border-[#D4AF37] focus:outline-none"
+            className="min-w-[260px] flex-1 border border-[#D4C5AE] bg-[#FFFDFA] px-4 py-3 font-mono text-sm text-[#1E1619] placeholder:text-[#6E6164]/60 focus:border-[#7A1426] focus:outline-none"
           />
           <button
             type="submit"
             disabled={loading || !codeInput.trim()}
-            className="bg-[#D4AF37] px-6 py-3 text-xs font-semibold text-[#0B0B0E] hover:bg-[#E5C158] cursor-pointer disabled:opacity-50"
+            className="bg-[#7A1426] px-6 py-3 text-xs font-semibold text-[#FBF8F3] hover:bg-[#5D0F1D] cursor-pointer disabled:opacity-50"
           >
             {loading ? 'Locating...' : 'Open Invitation'}
           </button>
@@ -145,7 +145,7 @@ export function WinnerRsvpView({ initialCode }: WinnerRsvpViewProps) {
               setCodeInput('IIW-GALA-2027');
               void lookupInvite('IIW-GALA-2027');
             }}
-            className="border border-white/15 px-4 py-3 text-xs font-medium text-[#A8A298] hover:text-[#F5F2EB] cursor-pointer"
+            className="border border-[#C59B27] bg-[#F1EAE0] px-4 py-3 text-xs font-semibold text-[#4A0E1B] hover:bg-[#E8DEC9] cursor-pointer"
           >
             Preview Sample Pass
           </button>
@@ -154,7 +154,7 @@ export function WinnerRsvpView({ initialCode }: WinnerRsvpViewProps) {
         {error && (
           <div
             role="alert"
-            className="mt-4 border border-[#EF4444]/50 bg-[#EF4444]/10 px-4 py-3 text-sm text-[#FCA5A5]"
+            className="mt-4 border border-[#991B1B]/40 bg-[#FEF2F2] px-4 py-3 text-sm text-[#991B1B]"
           >
             {error}
           </div>
@@ -163,64 +163,64 @@ export function WinnerRsvpView({ initialCode }: WinnerRsvpViewProps) {
 
       {invite && (
         <div className="mt-10 space-y-8">
-          {/* Black-Tie Embossed Invitation / Printable Gala Pass */}
-          <section className="border border-[#D4AF37]/40 bg-[#111115] p-8 md:p-12">
-            <div className="border border-[#D4AF37]/20 bg-[#0B0B0D] p-8 md:p-10">
-              <div className="flex flex-wrap items-center justify-between gap-4 border-b border-[#9E1B32]/40 pb-6">
+          {/* Royal Parchment Embossed Invitation / Printable Gala Pass */}
+          <section className="border border-[#C59B27] bg-[#FFFDFA] p-6 md:p-10 shadow-[0_12px_40px_rgba(74,14,27,0.08)]">
+            <div className="border border-[#7A1426]/30 bg-[#F8F4EC] p-8 md:p-10">
+              <div className="flex flex-wrap items-center justify-between gap-4 border-b border-[#C59B27]/50 pb-6">
                 <div className="flex items-center gap-3">
-                  <Award className="h-6 w-6 text-[#D4AF37]" aria-hidden="true" />
-                  <span className="font-editorial text-xl font-medium text-[#D4AF37]">
+                  <Award className="h-6 w-6 text-[#8C6A12]" aria-hidden="true" />
+                  <span className="font-editorial text-xl font-semibold text-[#4A0E1B]">
                     {settings?.title ?? 'IIW She Inspires Awards'}
                   </span>
                 </div>
-                <span className="font-mono text-xs text-[#A8A298]">
+                <span className="font-mono text-xs text-[#6E6164]">
                   INVITE {invite.inviteCode}
                 </span>
               </div>
 
               <div className="py-8 text-center">
-                <p className="text-xs tracking-[0.2em] text-[#D4AF37] uppercase">
+                <p className="text-xs font-semibold tracking-[0.2em] text-[#8C6A12] uppercase">
                   Inspiring Indian Women (IIW) · Hosted by Hon. MP Padmashree Mr Bob Blackman &amp; Hon. MP Ms Joy Morrissey
                 </p>
-                <h2 className="font-editorial mt-4 text-4xl font-semibold text-[#F5F2EB] md:text-5xl">
+                <h2 className="font-editorial mt-4 text-4xl font-semibold text-[#1E1619] md:text-5xl">
                   {invite.honoreeName}
                 </h2>
-                <p className="mt-2 text-base text-[#D6D1C7]">
+                <p className="mt-2 text-base text-[#4A3F42]">
                   {invite.honoreeTitle} · {invite.honoreeOrg}
                 </p>
 
-                <div className="mx-auto my-6 h-px w-28 bg-[#9E1B32]" />
+                <div className="mx-auto my-6 h-px w-28 bg-[#7A1426]" />
 
-                <p className="text-sm text-[#A8A298]">
+                <p className="text-sm text-[#6E6164]">
                   Felicitated at the Houses of Parliament in the Category of
                 </p>
-                <p className="font-editorial mt-1 text-2xl font-medium text-[#D4AF37]">
+                <p className="font-editorial mt-1 text-2xl font-semibold text-[#7A1426]">
                   {invite.categoryName}
                 </p>
               </div>
 
-              <div className="grid grid-cols-1 gap-6 border-t border-[#9E1B32]/40 pt-6 text-sm sm:grid-cols-3">
+              <div className="grid grid-cols-1 gap-6 border-t border-[#C59B27]/50 pt-6 text-sm sm:grid-cols-3">
                 <div>
-                  <p className="text-xs text-[#A8A298]">Occasion &amp; Date</p>
-                  <p className="mt-1 text-[#F5F2EB]">
+                  <p className="text-xs text-[#6E6164]">Occasion &amp; Date</p>
+                  <p className="mt-1 font-medium text-[#1E1619]">
                     {settings?.ceremonyDate ??
                       'March 2027 · International Women’s Day'}
                   </p>
                 </div>
                 <div>
-                  <p className="text-xs text-[#A8A298]">Parliamentary Venue</p>
-                  <p className="mt-1 text-[#F5F2EB]">
+                  <p className="text-xs text-[#6E6164]">Parliamentary Venue</p>
+                  <p className="mt-1 font-medium text-[#1E1619]">
                     {settings?.venueName ??
                       'Historic Grand Hall, Palace of Westminster'}
                   </p>
-                  <p className="text-xs text-[#A8A298]">
+                  <p className="text-xs text-[#6E6164]">
                     {settings?.venueAddress ?? 'London SW1A 0AA, United Kingdom'}
                   </p>
                 </div>
                 <div>
-                  <p className="text-xs text-[#A8A298]">Seating &amp; Attire</p>
-                  <p className="mt-1 text-[#F5F2EB]">{invite.tableNumber}</p>
-                  <p className="text-xs text-[#A8A298]">
+                  <p className="text-xs text-[#6E6164]">Seating &amp; Attire</p>
+                  <p className="mt-1 font-medium text-[#1E1619]">{invite.tableNumber}</p>
+                  <p className="text-xs text-[#6E6164]">
                     {settings?.dressCode ??
                       'Formal Evening or Traditional Silk Attire'}
                   </p>
@@ -228,13 +228,13 @@ export function WinnerRsvpView({ initialCode }: WinnerRsvpViewProps) {
               </div>
 
               {invite.rsvpStatus !== 'pending' && (
-                <div className="mt-8 flex flex-wrap items-center justify-between gap-4 border-t border-white/10 pt-6">
+                <div className="mt-8 flex flex-wrap items-center justify-between gap-4 border-t border-[#E0D4C1] pt-6">
                   <div className="flex items-center gap-2.5 text-sm">
                     <CheckCircle2
-                      className="h-5 w-5 text-[#10B981]"
+                      className="h-5 w-5 text-[#166534]"
                       aria-hidden="true"
                     />
-                    <span className="font-medium text-[#F5F2EB]">
+                    <span className="font-semibold text-[#1E1619]">
                       RSVP Status:{' '}
                       {invite.rsvpStatus === 'attending'
                         ? 'Confirmed Attending'
@@ -246,7 +246,7 @@ export function WinnerRsvpView({ initialCode }: WinnerRsvpViewProps) {
                   <button
                     type="button"
                     onClick={() => window.print()}
-                    className="no-print inline-flex items-center gap-2 border border-[#D4AF37]/40 px-4 py-2 text-xs font-medium text-[#D4AF37] hover:border-[#D4AF37] cursor-pointer"
+                    className="no-print inline-flex items-center gap-2 border border-[#C59B27] px-4 py-2 text-xs font-semibold text-[#7A1426] hover:bg-[#F1EAE0] cursor-pointer"
                   >
                     <Printer className="h-3.5 w-3.5" aria-hidden="true" />
                     <span>Print Gala Pass</span>
@@ -259,9 +259,9 @@ export function WinnerRsvpView({ initialCode }: WinnerRsvpViewProps) {
           {/* Interactive RSVP Form */}
           <form
             onSubmit={handleRsvpSubmit}
-            className="border border-white/10 bg-[#111115] p-6 md:p-8 no-print"
+            className="border border-[#E0D4C1] bg-[#FFFDFA] p-6 md:p-8 shadow-[0_2px_12px_rgba(74,14,27,0.04)] no-print"
           >
-            <h3 className="font-editorial text-2xl font-medium text-[#F5F2EB]">
+            <h3 className="font-editorial text-2xl font-semibold text-[#1E1619]">
               Confirm Your Attendance
             </h3>
 
@@ -279,8 +279,8 @@ export function WinnerRsvpView({ initialCode }: WinnerRsvpViewProps) {
                   onClick={() => setRsvpStatus(value)}
                   className={`border px-4 py-3 text-xs font-semibold transition-colors cursor-pointer ${
                     rsvpStatus === value
-                      ? 'border-[#D4AF37] bg-[#D4AF37] text-[#0B0B0D]'
-                      : 'border-white/15 bg-[#0B0B0D] text-[#F5F2EB] hover:border-[#D4AF37]/50'
+                      ? 'border-[#7A1426] bg-[#7A1426] text-[#FBF8F3]'
+                      : 'border-[#D4C5AE] bg-[#FAF6EE] text-[#1E1619] hover:border-[#7A1426]'
                   }`}
                 >
                   {label}
@@ -290,7 +290,7 @@ export function WinnerRsvpView({ initialCode }: WinnerRsvpViewProps) {
 
             {rsvpStatus === 'attending_with_guest' && (
               <div className="mt-5">
-                <label className="block text-xs font-medium text-[#A8A298]">
+                <label className="block text-xs font-semibold text-[#4A3F42]">
                   Guest Full Name *
                 </label>
                 <input
@@ -299,14 +299,14 @@ export function WinnerRsvpView({ initialCode }: WinnerRsvpViewProps) {
                   value={guestName}
                   onChange={(e) => setGuestName(e.target.value)}
                   placeholder="Full name for seating & credential badge"
-                  className="mt-2 w-full border border-white/15 bg-[#0B0B0D] px-4 py-2.5 text-sm text-[#F5F2EB] focus:border-[#D4AF37] focus:outline-none"
+                  className="mt-2 w-full border border-[#D4C5AE] bg-[#FFFDFA] px-4 py-2.5 text-sm text-[#1E1619] focus:border-[#7A1426] focus:outline-none"
                 />
               </div>
             )}
 
             <div className="mt-5 grid grid-cols-1 gap-5 sm:grid-cols-2">
               <div>
-                <label className="block text-xs font-medium text-[#A8A298]">
+                <label className="block text-xs font-semibold text-[#4A3F42]">
                   Dietary Requirements
                 </label>
                 <input
@@ -314,11 +314,11 @@ export function WinnerRsvpView({ initialCode }: WinnerRsvpViewProps) {
                   value={dietaryNotes}
                   onChange={(e) => setDietaryNotes(e.target.value)}
                   placeholder="e.g., Vegetarian, gluten-free, allergy notes"
-                  className="mt-2 w-full border border-white/15 bg-[#0B0B0D] px-4 py-2.5 text-sm text-[#F5F2EB] focus:border-[#D4AF37] focus:outline-none"
+                  className="mt-2 w-full border border-[#D4C5AE] bg-[#FFFDFA] px-4 py-2.5 text-sm text-[#1E1619] focus:border-[#7A1426] focus:outline-none"
                 />
               </div>
               <div>
-                <label className="block text-xs font-medium text-[#A8A298]">
+                <label className="block text-xs font-semibold text-[#4A3F42]">
                   Accessibility or Stage Pronunciation Notes
                 </label>
                 <input
@@ -326,13 +326,13 @@ export function WinnerRsvpView({ initialCode }: WinnerRsvpViewProps) {
                   value={specialRequests}
                   onChange={(e) => setSpecialRequests(e.target.value)}
                   placeholder="Optional seating or stage notes"
-                  className="mt-2 w-full border border-white/15 bg-[#0B0B0D] px-4 py-2.5 text-sm text-[#F5F2EB] focus:border-[#D4AF37] focus:outline-none"
+                  className="mt-2 w-full border border-[#D4C5AE] bg-[#FFFDFA] px-4 py-2.5 text-sm text-[#1E1619] focus:border-[#7A1426] focus:outline-none"
                 />
               </div>
             </div>
 
             {savedNotice && (
-              <p className="mt-4 text-xs font-medium text-[#10B981]">
+              <p className="mt-4 text-xs font-semibold text-[#166534]">
                 Your RSVP response has been confirmed with the Gala Concierge.
               </p>
             )}
@@ -341,7 +341,7 @@ export function WinnerRsvpView({ initialCode }: WinnerRsvpViewProps) {
               <button
                 type="submit"
                 disabled={saving}
-                className="bg-[#D4AF37] px-6 py-3 text-xs font-semibold text-[#0B0B0D] hover:bg-[#E5C158] cursor-pointer disabled:opacity-50"
+                className="bg-[#7A1426] px-6 py-3 text-xs font-semibold text-[#FBF8F3] hover:bg-[#5D0F1D] cursor-pointer disabled:opacity-50"
               >
                 {saving ? 'Confirming...' : 'Save RSVP Response'}
               </button>

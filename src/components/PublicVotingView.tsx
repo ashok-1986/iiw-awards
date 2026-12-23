@@ -106,32 +106,32 @@ export function PublicVotingView({
   return (
     <div className="mx-auto max-w-[1320px] px-6 py-12">
       {/* Header */}
-      <div className="flex flex-col gap-6 border-b border-white/10 pb-8 md:flex-row md:items-end md:justify-between">
+      <div className="flex flex-col gap-6 border-b border-[#C59B27]/40 pb-8 md:flex-row md:items-end md:justify-between">
         <div>
-          <p className="text-xs tracking-[0.16em] text-[#D4AF37] uppercase">
+          <p className="text-xs font-semibold tracking-[0.16em] text-[#8C6A12] uppercase">
             IIW Most Popular Choice Ballot
           </p>
-          <h1 className="font-editorial mt-2 text-4xl font-semibold text-[#F5F2EB] md:text-5xl">
+          <h1 className="font-editorial mt-2 text-4xl font-semibold text-[#1E1619] md:text-5xl">
             Vote for Inspiring Indian Women
           </h1>
-          <p className="mt-3 max-w-2xl text-sm leading-relaxed text-[#A8A298]">
+          <p className="mt-3 max-w-2xl text-sm leading-relaxed text-[#4A3F42]">
             Visitors may cast one verified vote per award category. Share your
             preferred nominee’s endorsement card on social media ahead of the
             Palace of Westminster celebration.
           </p>
         </div>
 
-        <div className="flex items-center gap-6 border border-white/10 bg-[#111115] px-5 py-3.5 shrink-0">
+        <div className="flex items-center gap-6 border border-[#E0D4C1] bg-[#FFFDFA] px-5 py-3.5 shadow-[0_2px_12px_rgba(74,14,27,0.04)] shrink-0">
           <div>
-            <p className="text-xs text-[#A8A298]">Your Progress</p>
-            <p className="font-mono tabular-nums mt-0.5 text-lg font-medium text-[#F5F2EB]">
+            <p className="text-xs text-[#6E6164]">Your Progress</p>
+            <p className="font-mono tabular-nums mt-0.5 text-lg font-semibold text-[#1E1619]">
               {votedCount} / {grouped.length} Categories
             </p>
           </div>
-          <div className="h-8 w-px bg-white/10" />
+          <div className="h-8 w-px bg-[#E0D4C1]" />
           <div>
-            <p className="text-xs text-[#A8A298]">Ballot Status</p>
-            <p className="mt-0.5 text-sm font-medium text-[#D4AF37]">
+            <p className="text-xs text-[#6E6164]">Ballot Status</p>
+            <p className="mt-0.5 text-sm font-semibold text-[#7A1426]">
               {settings?.votingOpen ? 'Voting Open' : 'Voting Closed'}
             </p>
           </div>
@@ -141,18 +141,18 @@ export function PublicVotingView({
       {error && (
         <div
           role="alert"
-          className="mt-6 border border-[#EF4444]/50 bg-[#EF4444]/10 px-4 py-3 text-sm text-[#FCA5A5]"
+          className="mt-6 border border-[#991B1B]/40 bg-[#FEF2F2] px-4 py-3 text-sm text-[#991B1B]"
         >
           {error}
         </div>
       )}
 
       {grouped.length === 0 ? (
-        <div className="mt-12 border border-white/10 bg-[#111115] p-12 text-center">
-          <h2 className="font-editorial text-2xl text-[#F5F2EB]">
+        <div className="mt-12 border border-[#E0D4C1] bg-[#FFFDFA] p-12 text-center">
+          <h2 className="font-editorial text-2xl font-semibold text-[#1E1619]">
             No Nominees Available for Voting Yet
           </h2>
-          <p className="mt-2 text-sm text-[#A8A298]">
+          <p className="mt-2 text-sm text-[#4A3F42]">
             Once the Committee approves nominations for public showcase, ballots will
             appear here by category.
           </p>
@@ -165,25 +165,25 @@ export function PublicVotingView({
 
             return (
               <section key={category.id} className="space-y-6">
-                <div className="flex flex-col gap-2 border-b border-white/10 pb-4 sm:flex-row sm:items-end sm:justify-between">
+                <div className="flex flex-col gap-2 border-b border-[#E0D4C1] pb-4 sm:flex-row sm:items-end sm:justify-between">
                   <div>
-                    <h2 className="font-editorial text-3xl font-medium text-[#F5F2EB]">
+                    <h2 className="font-editorial text-3xl font-semibold text-[#1E1619]">
                       {category.name}
                     </h2>
-                    <p className="mt-1 text-sm text-[#A8A298]">
+                    <p className="mt-1 text-sm text-[#4A3F42]">
                       {category.description}
                     </p>
                   </div>
                   <div className="flex items-center gap-3 text-xs shrink-0">
-                    <span className="font-mono tabular-nums text-[#A8A298]">
+                    <span className="font-mono tabular-nums text-[#6E6164]">
                       {totalCatVotes} Total Votes
                     </span>
                     {hasVotedInCategory && (
                       <>
-                        <span aria-hidden="true" className="text-white/20">
+                        <span aria-hidden="true" className="text-[#D4C5AE]">
                           ·
                         </span>
-                        <span className="inline-flex items-center gap-1 font-medium text-[#10B981]">
+                        <span className="inline-flex items-center gap-1 font-semibold text-[#166534]">
                           <Check className="h-3.5 w-3.5" aria-hidden="true" />
                           <span>Ballot Recorded</span>
                         </span>
@@ -204,10 +204,10 @@ export function PublicVotingView({
                     return (
                       <article
                         key={nominee.id}
-                        className={`flex flex-col justify-between border bg-[#111115] p-5 transition-colors ${
+                        className={`flex flex-col justify-between border bg-[#FFFDFA] p-5 shadow-[0_2px_12px_rgba(74,14,27,0.04)] transition-colors ${
                           isMyChoice || isHighlighted
-                            ? 'border-[#D4AF37]'
-                            : 'border-white/10'
+                            ? 'border-[#C59B27]'
+                            : 'border-[#E0D4C1]'
                         }`}
                       >
                         <div>
@@ -219,36 +219,36 @@ export function PublicVotingView({
                               />
                             </div>
                             <div className="min-w-0 flex-1">
-                              <p className="text-xs text-[#D4AF37]">
+                              <p className="text-xs font-semibold text-[#8C6A12]">
                                 {nominee.nomineeOrg}
                               </p>
-                              <h3 className="font-editorial mt-1 text-2xl font-semibold text-[#F5F2EB]">
+                              <h3 className="font-editorial mt-1 text-2xl font-semibold text-[#1E1619]">
                                 {nominee.nomineeName}
                               </h3>
-                              <p className="mt-0.5 text-xs text-[#A8A298]">
+                              <p className="mt-0.5 text-xs text-[#6E6164]">
                                 {nominee.nomineeTitle}
                               </p>
                             </div>
                           </div>
 
-                          <p className="mt-4 line-clamp-3 text-xs leading-relaxed text-[#D6D1C7]">
+                          <p className="mt-4 line-clamp-3 text-xs leading-relaxed text-[#4A3F42]">
                             {nominee.impactSummary}
                           </p>
                         </div>
 
-                        <div className="mt-5 space-y-4 border-t border-white/10 pt-4">
+                        <div className="mt-5 space-y-4 border-t border-[#E0D4C1] pt-4">
                           <div>
                             <div className="flex items-center justify-between text-xs">
-                              <span className="font-mono tabular-nums text-[#F5F2EB]">
+                              <span className="font-mono tabular-nums font-medium text-[#1E1619]">
                                 {nominee.voteCount} votes
                               </span>
-                              <span className="font-mono tabular-nums text-[#A8A298]">
+                              <span className="font-mono tabular-nums text-[#6E6164]">
                                 {sharePct}%
                               </span>
                             </div>
-                            <div className="mt-1.5 h-1.5 w-full bg-[#1D1D24]">
+                            <div className="mt-1.5 h-1.5 w-full bg-[#EFE7DA]">
                               <div
-                                className="h-full bg-[#D4AF37] transition-all duration-300"
+                                className="h-full bg-[#7A1426] transition-all duration-300"
                                 style={{ width: `${sharePct}%` }}
                               />
                             </div>
@@ -265,10 +265,10 @@ export function PublicVotingView({
                               onClick={() => handleCastVote(category.id, nominee.id)}
                               className={`flex-1 py-2.5 text-xs font-semibold transition-colors whitespace-nowrap shrink-0 cursor-pointer disabled:cursor-not-allowed ${
                                 isMyChoice
-                                  ? 'border border-[#10B981]/50 bg-[#10B981]/15 text-[#10B981]'
+                                  ? 'border border-[#166534]/40 bg-[#ECFDF5] text-[#166534]'
                                   : hasVotedInCategory
-                                    ? 'border border-white/10 bg-[#16161B] text-[#A8A298]/60'
-                                    : 'bg-[#D4AF37] text-[#0B0B0D] hover:bg-[#E5C158]'
+                                    ? 'border border-[#E0D4C1] bg-[#F1EAE0] text-[#6E6164]'
+                                    : 'bg-[#7A1426] text-[#FBF8F3] hover:bg-[#5D0F1D]'
                               }`}
                             >
                               {isMyChoice
@@ -284,9 +284,9 @@ export function PublicVotingView({
                               type="button"
                               onClick={() => setShareNominee(nominee)}
                               aria-label={`Share social card for ${nominee.nomineeName}`}
-                              className="inline-flex items-center gap-1.5 border border-white/15 bg-[#16161B] px-3 py-2.5 text-xs font-medium text-[#F5F2EB] hover:border-[#D4AF37] whitespace-nowrap shrink-0 cursor-pointer"
+                              className="inline-flex items-center gap-1.5 border border-[#D4C5AE] bg-[#FAF6EE] px-3 py-2.5 text-xs font-semibold text-[#1E1619] hover:border-[#7A1426] whitespace-nowrap shrink-0 cursor-pointer"
                             >
-                              <Share2 className="h-3.5 w-3.5 text-[#D4AF37]" aria-hidden="true" />
+                              <Share2 className="h-3.5 w-3.5 text-[#8C6A12]" aria-hidden="true" />
                               <span>Share Card</span>
                             </button>
                           </div>
@@ -307,46 +307,46 @@ export function PublicVotingView({
           role="dialog"
           aria-modal="true"
           aria-label={`Social share card for ${shareNominee.nomineeName}`}
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-4 backdrop-blur-sm"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-[#2A0910]/65 p-4 backdrop-blur-sm"
         >
-          <div className="relative w-full max-w-2xl border border-[#D4AF37]/30 bg-[#111115] p-6 md:p-8">
+          <div className="relative w-full max-w-2xl border border-[#C59B27]/60 bg-[#FFFDFA] p-6 md:p-8 shadow-2xl">
             <button
               type="button"
               onClick={() => setShareNominee(null)}
               aria-label="Close share dialog"
-              className="absolute right-4 top-4 flex h-9 w-9 items-center justify-center border border-white/15 text-[#A8A298] hover:text-[#F5F2EB] cursor-pointer"
+              className="absolute right-4 top-4 flex h-9 w-9 items-center justify-center border border-[#D4C5AE] text-[#4A3F42] hover:text-[#1E1619] cursor-pointer"
             >
               <X className="h-4 w-4" />
             </button>
 
-            <p className="text-xs tracking-widest text-[#D4AF37] uppercase">
+            <p className="text-xs font-semibold tracking-widest text-[#8C6A12] uppercase">
               Social Media Endorsement Card
             </p>
-            <h2 className="font-editorial mt-1 text-3xl font-semibold text-[#F5F2EB]">
+            <h2 className="font-editorial mt-1 text-3xl font-semibold text-[#1E1619]">
               Share &amp; Rally Votes
             </h2>
 
             {/* Live Card Preview */}
-            <div className="mt-5 grid grid-cols-1 gap-5 border border-[#D4AF37]/30 bg-[#0B0B0D] p-6 sm:grid-cols-12">
+            <div className="mt-5 grid grid-cols-1 gap-5 border border-[#C59B27]/60 bg-[#F8F4EC] p-6 sm:grid-cols-12">
               <div className="flex flex-col justify-between sm:col-span-8">
                 <div>
-                  <p className="text-[11px] tracking-widest text-[#D4AF37] uppercase">
+                  <p className="text-[11px] font-semibold tracking-widest text-[#7A1426] uppercase">
                     {settings?.title ?? 'IIW She Inspires Awards'}
                   </p>
-                  <p className="mt-1 text-xs text-[#A8A298]">
+                  <p className="mt-1 text-xs text-[#8C6A12]">
                     Popular Choice Nominee · {shareNominee.categoryName}
                   </p>
-                  <h3 className="font-editorial mt-3 text-3xl font-semibold text-[#F5F2EB]">
+                  <h3 className="font-editorial mt-3 text-3xl font-semibold text-[#1E1619]">
                     {shareNominee.nomineeName}
                   </h3>
-                  <p className="mt-1 text-xs text-[#D4AF37]">
+                  <p className="mt-1 text-xs font-medium text-[#7A1426]">
                     {shareNominee.nomineeTitle} · {shareNominee.nomineeOrg}
                   </p>
-                  <p className="mt-3 line-clamp-3 text-xs leading-relaxed text-[#D6D1C7]">
+                  <p className="mt-3 line-clamp-3 text-xs leading-relaxed text-[#4A3F42]">
                     {shareNominee.impactSummary}
                   </p>
                 </div>
-                <p className="mt-4 text-xs font-medium text-[#F5F2EB]">
+                <p className="mt-4 text-xs font-semibold text-[#4A0E1B]">
                   Palace of Westminster · Inspiring Indian Women (IIW)
                 </p>
               </div>
@@ -364,25 +364,25 @@ export function PublicVotingView({
                 type="button"
                 onClick={() => handleDownloadCard(shareNominee)}
                 disabled={downloadingPng}
-                className="inline-flex items-center gap-2 bg-[#D4AF37] px-4 py-2.5 text-xs font-semibold text-[#0B0B0D] hover:bg-[#E5C158] cursor-pointer"
+                className="inline-flex items-center gap-2 bg-[#7A1426] px-4 py-2.5 text-xs font-semibold text-[#FBF8F3] hover:bg-[#5D0F1D] cursor-pointer"
               >
-                <Download className="h-3.5 w-3.5" aria-hidden="true" />
+                <Download className="h-3.5 w-3.5 text-[#D8AE3B]" aria-hidden="true" />
                 <span>{downloadingPng ? 'Rendering PNG...' : 'Download PNG Card'}</span>
               </button>
 
               <button
                 type="button"
                 onClick={() => handleCopyShareLink(shareNominee)}
-                className="inline-flex items-center gap-2 border border-white/15 bg-[#16161B] px-4 py-2.5 text-xs font-medium text-[#F5F2EB] hover:border-[#D4AF37] cursor-pointer"
+                className="inline-flex items-center gap-2 border border-[#D4C5AE] bg-[#FAF6EE] px-4 py-2.5 text-xs font-semibold text-[#1E1619] hover:border-[#7A1426] cursor-pointer"
               >
                 {copiedLink ? (
                   <>
-                    <Check className="h-3.5 w-3.5 text-[#10B981]" aria-hidden="true" />
+                    <Check className="h-3.5 w-3.5 text-[#166534]" aria-hidden="true" />
                     <span>Link Copied</span>
                   </>
                 ) : (
                   <>
-                    <Copy className="h-3.5 w-3.5 text-[#D4AF37]" aria-hidden="true" />
+                    <Copy className="h-3.5 w-3.5 text-[#8C6A12]" aria-hidden="true" />
                     <span>Copy Voting Link</span>
                   </>
                 )}
@@ -394,7 +394,7 @@ export function PublicVotingView({
                 )}`}
                 target="_blank"
                 rel="noreferrer"
-                className="border border-white/15 bg-[#16161B] px-4 py-2.5 text-xs font-medium text-[#F5F2EB] hover:border-[#D4AF37]"
+                className="border border-[#D4C5AE] bg-[#FAF6EE] px-4 py-2.5 text-xs font-semibold text-[#1E1619] hover:border-[#7A1426]"
               >
                 Post to LinkedIn
               </a>
@@ -405,7 +405,7 @@ export function PublicVotingView({
                 )}&url=${encodeURIComponent(getShareUrl(shareNominee))}`}
                 target="_blank"
                 rel="noreferrer"
-                className="border border-white/15 bg-[#16161B] px-4 py-2.5 text-xs font-medium text-[#F5F2EB] hover:border-[#D4AF37]"
+                className="border border-[#D4C5AE] bg-[#FAF6EE] px-4 py-2.5 text-xs font-semibold text-[#1E1619] hover:border-[#7A1426]"
               >
                 Share on X
               </a>

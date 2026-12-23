@@ -1,9 +1,67 @@
 import type { Request, Response, NextFunction } from 'express';
-import type { DecodedIdToken } from 'firebase-admin/auth';
 import { adminAuth } from '../lib/firebase-admin.ts';
+import {
+  JURY_SESSION_COOKIE,
+  JURY_TOKEN_PREFIX,
+  parseCookieValue,
+  verifyJurySessionToken,
+} from '../lib/jurySession.ts';
+
+export interface AuthenticatedPrincipal {
+  uid: string;
+  email: string;
+  name?: string;
+  authMethod: 'google' | 'access_code';
+}
 
 export interface AuthRequest extends Request {
-  user?: DecodedIdToken;
+  user?: AuthenticatedPrincipal;
+}
+
+async function resolvePrincipalFromRequest(
+  req: AuthRequest,
+): Promise<AuthenticatedPrincipal | null> {
+  const authHeader = req.headers.authorization;
+  if (authHeader && authHeader.startsWith('Bearer ')) {
+    const token = authHeader.slice('Bearer '.length).trim();
+    if (token) {
+      if (token.startsWith(JURY_TOKEN_PREFIX)) {
+        const parsed = verifyJurySessionToken(token);
+        if (parsed) {
+          return {
+            uid: `jury-local:${parsed.email}`,
+            email: parsed.email,
+            name: parsed.name,
+            authMethod: 'access_code',
+          };
+        }
+        return null;
+      }
+
+      const decoded = await adminAuth.verifyIdToken(token);
+      return {
+        uid: decoded.uid,
+        email: (decoded.email ?? '').toLowerCase(),
+        name: typeof decoded.name === 'string' ? decoded.name : undefined,
+        authMethod: 'google',
+      };
+    }
+  }
+
+  const cookieToken = parseCookieValue(req.headers.cookie, JURY_SESSION_COOKIE);
+  if (cookieToken) {
+    const parsed = verifyJurySessionToken(cookieToken);
+    if (parsed) {
+      return {
+        uid: `jury-local:${parsed.email}`,
+        email: parsed.email,
+        name: parsed.name,
+        authMethod: 'access_code',
+      };
+    }
+  }
+
+  return null;
 }
 
 export const requireAuth = async (
@@ -11,26 +69,17 @@ export const requireAuth = async (
   res: Response,
   next: NextFunction,
 ): Promise<void> => {
-  const authHeader = req.headers.authorization;
-  if (!authHeader || !authHeader.startsWith('Bearer ')) {
-    res.status(401).json({ error: 'Unauthorized: Missing token' });
-    return;
-  }
-
-  const token = authHeader.slice('Bearer '.length).trim();
-  if (!token) {
-    res.status(401).json({ error: 'Unauthorized: Empty token' });
-    return;
-  }
-
   try {
-    req.user = await adminAuth.verifyIdToken(token);
+    const principal = await resolvePrincipalFromRequest(req);
+    if (!principal) {
+      res.status(401).json({ error: 'Authentication required' });
+      return;
+    }
+    req.user = principal;
     next();
-    return;
   } catch (error) {
-    console.error('Error verifying Firebase ID token:', error);
+    console.error('Error verifying authentication:', error);
     res.status(401).json({ error: 'Unauthorized: Invalid token' });
-    return;
   }
 };
 
@@ -39,16 +88,11 @@ export const optionalAuth = async (
   _res: Response,
   next: NextFunction,
 ): Promise<void> => {
-  const authHeader = req.headers.authorization;
-  if (authHeader && authHeader.startsWith('Bearer ')) {
-    const token = authHeader.slice('Bearer '.length).trim();
-    if (token) {
-      try {
-        req.user = await adminAuth.verifyIdToken(token);
-      } catch {
-        req.user = undefined;
-      }
-    }
+  try {
+    const principal = await resolvePrincipalFromRequest(req);
+    req.user = principal ?? undefined;
+  } catch {
+    req.user = undefined;
   }
   next();
 };

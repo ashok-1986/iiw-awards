@@ -1,6 +1,6 @@
 import 'dotenv/config';
 import express, { type NextFunction, type Response } from 'express';
-import { eq } from 'drizzle-orm';
+import { and, eq } from 'drizzle-orm';
 import path from 'path';
 import { fileURLToPath } from 'url';
 import { db } from './src/db/index.ts';
@@ -16,21 +16,74 @@ import {
   castPublicVote,
   createNominationRecord,
   ensureWinnerInviteForNomination,
+  findDuplicateNominations,
   getAdminDashboardData,
   getJuryWorkspaceData,
   getPublicBootstrapData,
   getWinnerInviteByCode,
+  isNominationsWindowOpen,
   resolveAndSyncUser,
   submitWinnerRsvp,
   upsertJuryScore,
 } from './src/db/queries.ts';
+import {
+  JURY_SESSION_COOKIE,
+  generateAccessCode,
+  hashAccessCode,
+  signJurySessionToken,
+  verifyAccessCode,
+} from './src/lib/jurySession.ts';
 import { optionalAuth, requireAuth, type AuthRequest } from './src/middleware/auth.ts';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
 const app = express();
+app.set('trust proxy', 1);
 app.use(express.json({ limit: '1mb' }));
+
+// Simple in-memory rate limiter for jury access-code sign-in
+const juryLoginAttempts = new Map<string, { count: number; resetAt: number }>();
+const JURY_LOGIN_WINDOW_MS = 15 * 60 * 1000;
+const JURY_LOGIN_MAX_ATTEMPTS = 8;
+
+function isJuryLoginRateLimited(key: string): boolean {
+  const now = Date.now();
+  const entry = juryLoginAttempts.get(key);
+  if (!entry || entry.resetAt <= now) {
+    return false;
+  }
+  return entry.count >= JURY_LOGIN_MAX_ATTEMPTS;
+}
+
+function recordJuryLoginFailure(key: string): void {
+  const now = Date.now();
+  const entry = juryLoginAttempts.get(key);
+  if (!entry || entry.resetAt <= now) {
+    juryLoginAttempts.set(key, { count: 1, resetAt: now + JURY_LOGIN_WINDOW_MS });
+  } else {
+    entry.count += 1;
+  }
+}
+
+function clearJuryLoginFailures(key: string): void {
+  juryLoginAttempts.delete(key);
+}
+
+function buildJuryCookieHeader(req: express.Request, token: string, maxAgeSeconds: number): string {
+  const isSecure = req.secure || req.headers['x-forwarded-proto'] === 'https';
+  const parts = [
+    `${JURY_SESSION_COOKIE}=${encodeURIComponent(token)}`,
+    'Path=/',
+    'HttpOnly',
+    'SameSite=Lax',
+    `Max-Age=${maxAgeSeconds}`,
+  ];
+  if (isSecure) {
+    parts.push('Secure');
+  }
+  return parts.join('; ');
+}
 
 const requireJury = async (req: AuthRequest, res: Response, next: NextFunction) => {
   if (!req.user?.uid || !req.user.email) {
@@ -58,6 +111,10 @@ const requireAdmin = async (req: AuthRequest, res: Response, next: NextFunction)
     res.status(401).json({ error: 'Authentication required' });
     return;
   }
+  if (req.user.authMethod === 'access_code') {
+    res.status(403).json({ error: 'Forbidden: Administrator Google sign-in required.' });
+    return;
+  }
   try {
     const resolved = await resolveAndSyncUser(
       req.user.uid,
@@ -74,17 +131,90 @@ const requireAdmin = async (req: AuthRequest, res: Response, next: NextFunction)
   }
 };
 
-// Public bootstrap: settings, active categories, public nominees, and voter's locked categories
-app.get('/api/public/bootstrap', async (req, res) => {
+// Public bootstrap: settings & active categories. Candidate dossiers are ONLY returned to authorized Jury or Admin.
+app.get('/api/public/bootstrap', optionalAuth, async (req: AuthRequest, res) => {
   try {
     await ensureSeeded();
     const voterToken =
       typeof req.query.voterToken === 'string' ? req.query.voterToken : undefined;
-    const data = await getPublicBootstrapData(voterToken);
+
+    let includeConfidentialNominees = false;
+    if (req.user?.uid && req.user.email) {
+      try {
+        const resolved = await resolveAndSyncUser(
+          req.user.uid,
+          req.user.email,
+          req.user.name ?? null,
+        );
+        const [settings] = await db.select().from(eventSettings).limit(1);
+        const windowOpen = isNominationsWindowOpen(settings);
+        if (resolved.isAdmin) {
+          includeConfidentialNominees = true;
+        } else if (resolved.isJury && !windowOpen) {
+          includeConfidentialNominees = true;
+        }
+      } catch {
+        includeConfidentialNominees = false;
+      }
+    }
+
+    const data = await getPublicBootstrapData(voterToken, includeConfidentialNominees);
     res.json(data);
   } catch (error) {
     console.error('GET /api/public/bootstrap error:', error);
     res.status(500).json({ error: 'Failed to load awards data.' });
+  }
+});
+
+// Live duplicate pre-check for nomination form
+app.get('/api/public/nominations/check-duplicate', async (req, res) => {
+  try {
+    await ensureSeeded();
+    const categoryId = Number(req.query.categoryId);
+    const nomineeEmail = typeof req.query.email === 'string' ? req.query.email : '';
+    const nomineeName = typeof req.query.name === 'string' ? req.query.name : '';
+
+    if (!Number.isInteger(categoryId) || categoryId <= 0) {
+      res.json({ blocked: false, warning: null });
+      return;
+    }
+
+    const result = await findDuplicateNominations({
+      categoryId,
+      nomineeEmail,
+      nomineeName,
+    });
+
+    if (result.exactEmailSameCategory) {
+      res.json({
+        blocked: true,
+        existingRef: result.exactEmailSameCategory.referenceCode,
+        message: `A nomination for this email already exists in this category (Ref: ${result.exactEmailSameCategory.referenceCode}). To update details or avoid duplicates, please select another category or contact the IIW Committee.`,
+      });
+      return;
+    }
+
+    if (result.sameNameSameCategory) {
+      res.json({
+        blocked: false,
+        existingRef: result.sameNameSameCategory.referenceCode,
+        warning: `An entry with a matching name already exists in this category (Ref: ${result.sameNameSameCategory.referenceCode}). If this is a different individual, you may continue; otherwise our committee will merge duplicates during review.`,
+      });
+      return;
+    }
+
+    if (result.sameEmailOtherCategoryCount > 0) {
+      res.json({
+        blocked: false,
+        warning: `Note: This nominee email already has ${result.sameEmailOtherCategoryCount} active submission(s) in another category.`,
+      });
+      return;
+    }
+
+    res.json({ blocked: false, warning: null });
+  } catch (error) {
+    console.error('GET /api/public/nominations/check-duplicate error:', error);
+    res.json({ blocked: false, warning: null });
   }
 });
 
@@ -93,8 +223,10 @@ app.post('/api/public/nominations', optionalAuth, async (req: AuthRequest, res) 
   try {
     await ensureSeeded();
     const [settings] = await db.select().from(eventSettings).limit(1);
-    if (settings && !settings.nominationsOpen) {
-      res.status(403).json({ error: 'Nominations are currently closed.' });
+    if (!isNominationsWindowOpen(settings)) {
+      res.status(403).json({
+        error: 'Nominations have closed. The authorized Jury Panel is now reviewing submissions.',
+      });
       return;
     }
 
@@ -168,6 +300,18 @@ app.post('/api/public/nominations', optionalAuth, async (req: AuthRequest, res) 
       return;
     }
 
+    const dupCheck = await findDuplicateNominations({
+      categoryId,
+      nomineeEmail,
+      nomineeName,
+    });
+    if (dupCheck.exactEmailSameCategory) {
+      res.status(409).json({
+        error: `Duplicate entry prevented: A nomination using ${nomineeEmail} is already active in "${cat.name}" (Ref: ${dupCheck.exactEmailSameCategory.referenceCode}). Please choose another category or contact the IIW Awards Committee.`,
+      });
+      return;
+    }
+
     const initials = nomineeName
       .split(/\s+/)
       .slice(0, 2)
@@ -200,13 +344,24 @@ app.post('/api/public/nominations', optionalAuth, async (req: AuthRequest, res) 
   }
 });
 
-// Public Popular Choice voting (1 vote per category per visitor)
-app.post('/api/public/votes', async (req, res) => {
+// Confidential Jury Voting (strictly restricted to authorized Jury/Admin after nominations close)
+app.post('/api/public/votes', requireAuth, requireJury, async (req: AuthRequest, res) => {
   try {
     await ensureSeeded();
     const [settings] = await db.select().from(eventSettings).limit(1);
-    if (settings && !settings.votingOpen) {
-      res.status(403).json({ error: 'Public voting is currently closed.' });
+    const resolved = await resolveAndSyncUser(
+      req.user!.uid,
+      req.user!.email ?? '',
+      req.user!.name ?? null,
+    );
+    if (!resolved.isAdmin && isNominationsWindowOpen(settings)) {
+      res.status(403).json({
+        error: 'Voting opens only after the nominations deadline has closed.',
+      });
+      return;
+    }
+    if (settings && !settings.votingOpen && !resolved.isAdmin) {
+      res.status(403).json({ error: 'Voting is currently closed.' });
       return;
     }
 
@@ -306,6 +461,66 @@ app.post('/api/public/rsvp/:inviteCode', async (req, res) => {
   }
 });
 
+// Non-Google Jury Member login using authorized email + server-issued Access Code
+app.post('/api/auth/jury-login', async (req, res) => {
+  try {
+    await ensureSeeded();
+    const body = req.body as Record<string, unknown>;
+    const email = String(body.email ?? '').trim().toLowerCase();
+    const accessCode = String(body.accessCode ?? '').trim();
+
+    if (!email.includes('@') || accessCode.length < 6 || accessCode.length > 64) {
+      res.status(400).json({ error: 'Please enter a valid email address and access code.' });
+      return;
+    }
+
+    const rateKey = `${req.ip || 'unknown'}:${email}`;
+    if (isJuryLoginRateLimited(rateKey)) {
+      res.status(429).json({
+        error: 'Too many unsuccessful sign-in attempts. Please wait 15 minutes and try again.',
+      });
+      return;
+    }
+
+    const [juror] = await db
+      .select()
+      .from(juryMembers)
+      .where(and(eq(juryMembers.email, email), eq(juryMembers.isActive, true)))
+      .limit(1);
+
+    if (!juror || !verifyAccessCode(accessCode, juror.accessCodeHash)) {
+      recordJuryLoginFailure(rateKey);
+      res.status(401).json({
+        error: 'Invalid email or access code. Please check your credentials with the IIW Administrator.',
+      });
+      return;
+    }
+
+    clearJuryLoginFailures(rateKey);
+
+    const token = signJurySessionToken(juror.email, juror.name);
+    const cookieHeader = buildJuryCookieHeader(req, token, 7 * 24 * 60 * 60);
+    res.setHeader('Set-Cookie', cookieHeader);
+
+    const uid = `jury-local:${juror.email}`;
+    const resolved = await resolveAndSyncUser(uid, juror.email, juror.name);
+    res.json({
+      user: {
+        ...resolved,
+        authMethod: 'access_code',
+      },
+    });
+  } catch (error) {
+    console.error('POST /api/auth/jury-login error:', error);
+    res.status(500).json({ error: 'Unable to sign in with access code.' });
+  }
+});
+
+app.post('/api/auth/jury-logout', (req, res) => {
+  res.setHeader('Set-Cookie', buildJuryCookieHeader(req, '', 0));
+  res.json({ ok: true });
+});
+
 // Auth session role check
 app.get('/api/auth/me', requireAuth, async (req: AuthRequest, res) => {
   try {
@@ -314,19 +529,44 @@ app.get('/api/auth/me', requireAuth, async (req: AuthRequest, res) => {
     const email = req.user!.email ?? '';
     const displayName = req.user!.name ?? null;
     const resolved = await resolveAndSyncUser(uid, email, displayName);
-    res.json({ user: resolved });
+    res.json({
+      user: {
+        ...resolved,
+        authMethod: req.user!.authMethod,
+      },
+    });
   } catch (error) {
     console.error('GET /api/auth/me error:', error);
     res.status(500).json({ error: 'Failed to verify user session.' });
   }
 });
 
-// Jury Portal routes
+// Jury Portal routes (candidates strictly hidden until nominations close for non-Admin jurors)
 app.get('/api/jury/workspace', requireAuth, requireJury, async (req: AuthRequest, res) => {
   try {
     await ensureSeeded();
+    const resolved = await resolveAndSyncUser(
+      req.user!.uid,
+      req.user!.email ?? '',
+      req.user!.name ?? null,
+    );
+    const [settings] = await db.select().from(eventSettings).limit(1);
+    if (!resolved.isAdmin && isNominationsWindowOpen(settings)) {
+      res.json({
+        nominationsStillOpen: true,
+        nominationsCloseAt: settings?.nominationsCloseAt ?? null,
+        categories: [],
+        nominees: [],
+      });
+      return;
+    }
+
     const data = await getJuryWorkspaceData(req.user!.uid);
-    res.json(data);
+    res.json({
+      nominationsStillOpen: false,
+      nominationsCloseAt: settings?.nominationsCloseAt ?? null,
+      ...data,
+    });
   } catch (error) {
     console.error('GET /api/jury/workspace error:', error);
     res.status(500).json({ error: 'Failed to load jury workspace.' });
@@ -335,6 +575,19 @@ app.get('/api/jury/workspace', requireAuth, requireJury, async (req: AuthRequest
 
 app.post('/api/jury/scores', requireAuth, requireJury, async (req: AuthRequest, res) => {
   try {
+    const resolved = await resolveAndSyncUser(
+      req.user!.uid,
+      req.user!.email ?? '',
+      req.user!.name ?? null,
+    );
+    const [settings] = await db.select().from(eventSettings).limit(1);
+    if (!resolved.isAdmin && isNominationsWindowOpen(settings)) {
+      res.status(403).json({
+        error: 'Jury scoring opens after the nominations deadline has passed.',
+      });
+      return;
+    }
+
     const body = req.body as Record<string, unknown>;
     const nominationId = Number(body.nominationId);
     const visionScore = Number(body.visionScore);
@@ -550,10 +803,115 @@ app.post('/api/admin/jury', requireAuth, requireAdmin, async (req, res) => {
       })
       .returning();
 
-    res.status(201).json({ juryMember: member });
+    res.status(201).json({
+      juryMember: {
+        id: member.id,
+        email: member.email,
+        name: member.name,
+        title: member.title,
+        organization: member.organization,
+        isActive: member.isActive,
+        createdAt: member.createdAt,
+        hasAccessCode: Boolean(member.accessCodeHash),
+      },
+    });
   } catch (error) {
     console.error('POST /api/admin/jury error:', error);
     res.status(500).json({ error: 'Failed to authorize jury member.' });
+  }
+});
+
+// Bulk authorize jury emails (paste comma/semicolon/newline-separated list)
+app.post('/api/admin/jury/bulk', requireAuth, requireAdmin, async (req, res) => {
+  try {
+    const body = req.body as Record<string, unknown>;
+    const rawList = Array.isArray(body.emails)
+      ? body.emails.map((v) => String(v))
+      : String(body.emails ?? '').split(/[\s,;]+/);
+
+    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+    const uniqueEmails = Array.from(
+      new Set(
+        rawList
+          .map((item) => item.trim().toLowerCase())
+          .filter((item) => emailRegex.test(item)),
+      ),
+    );
+
+    if (uniqueEmails.length === 0) {
+      res.status(400).json({ error: 'No valid email addresses found in the list.' });
+      return;
+    }
+    if (uniqueEmails.length > 200) {
+      res.status(400).json({ error: 'Please authorize up to 200 emails at a time.' });
+      return;
+    }
+
+    for (const email of uniqueEmails) {
+      const localPart = email.split('@')[0] ?? 'Juror';
+      const defaultName = localPart
+        .replace(/[._-]+/g, ' ')
+        .replace(/\b\w/g, (ch) => ch.toUpperCase())
+        .slice(0, 80);
+
+      await db
+        .insert(juryMembers)
+        .values({
+          email,
+          name: defaultName || 'Jury Panelist',
+          title: 'IIW Jury Panelist',
+          organization: 'IIW She Inspires Awards',
+          isActive: true,
+        })
+        .onConflictDoUpdate({
+          target: juryMembers.email,
+          set: { isActive: true },
+        });
+    }
+
+    res.status(201).json({ addedCount: uniqueEmails.length, emails: uniqueEmails });
+  } catch (error) {
+    console.error('POST /api/admin/jury/bulk error:', error);
+    res.status(500).json({ error: 'Failed to bulk authorize jury emails.' });
+  }
+});
+
+// Generate a one-time scrypt-hashed Access Code for a non-Google (Outlook, Yahoo, iCloud, etc.) juror
+app.post('/api/admin/jury/:id/generate-code', requireAuth, requireAdmin, async (req, res) => {
+  try {
+    const id = Number(req.params.id);
+    if (!Number.isInteger(id) || id <= 0) {
+      res.status(400).json({ error: 'Invalid jury member ID.' });
+      return;
+    }
+
+    const [existing] = await db
+      .select()
+      .from(juryMembers)
+      .where(eq(juryMembers.id, id))
+      .limit(1);
+
+    if (!existing) {
+      res.status(404).json({ error: 'Jury member not found.' });
+      return;
+    }
+
+    const accessCode = generateAccessCode();
+    const accessCodeHash = hashAccessCode(accessCode);
+
+    await db
+      .update(juryMembers)
+      .set({ accessCodeHash, isActive: true })
+      .where(eq(juryMembers.id, id));
+
+    res.json({
+      accessCode,
+      email: existing.email,
+      name: existing.name,
+    });
+  } catch (error) {
+    console.error('POST /api/admin/jury/:id/generate-code error:', error);
+    res.status(500).json({ error: 'Failed to generate access code.' });
   }
 });
 
@@ -627,6 +985,12 @@ app.patch('/api/admin/settings', requireAuth, requireAdmin, async (req, res) => 
           typeof body.nominationsOpen === 'boolean'
             ? body.nominationsOpen
             : current.nominationsOpen,
+        nominationsCloseAt:
+          body.nominationsCloseAt === null || body.nominationsCloseAt === ''
+            ? null
+            : typeof body.nominationsCloseAt === 'string'
+              ? body.nominationsCloseAt.trim()
+              : current.nominationsCloseAt,
         showcasePublished:
           typeof body.showcasePublished === 'boolean'
             ? body.showcasePublished
