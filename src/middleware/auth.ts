@@ -1,3 +1,4 @@
+import { logError } from '../lib/logError.ts';
 import type { Request, Response, NextFunction } from 'express';
 import { adminAuth } from '../lib/firebase-admin.ts';
 import {
@@ -79,7 +80,7 @@ export const requireAuth = async (
     req.user = principal;
     next();
   } catch (error) {
-    console.error('Error verifying authentication:', error);
+    logError('Error verifying authentication:', error);
     res.status(401).json({ error: 'Unauthorized: Invalid token' });
   }
 };

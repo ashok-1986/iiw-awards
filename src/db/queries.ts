@@ -1,3 +1,4 @@
+import { logError } from '../lib/logError.ts';
 import crypto from 'crypto';
 import { and, desc, eq, inArray, sql } from 'drizzle-orm';
 import { db } from './index.ts';
@@ -158,7 +159,7 @@ export async function resolveAndSyncUser(
       isJury: role === 'admin' || role === 'jury',
     };
   } catch (error) {
-    console.error('Failed to sync user:', error);
+    logError('Failed to sync user:', error);
     throw new Error('Failed to verify user account.', { cause: error });
   }
 }
@@ -254,7 +255,7 @@ export async function getPublicBootstrapData(
       votedCategories,
     };
   } catch (error) {
-    console.error('Failed to fetch public bootstrap data:', error);
+    logError('Failed to fetch public bootstrap data:', error);
     throw new Error('Unable to load awards showcase data.', { cause: error });
   }
 }
@@ -316,7 +317,7 @@ export async function createNominationRecord(input: {
     return created;
     });
   } catch (error) {
-    console.error('Failed to create nomination:', error);
+    logError('Failed to create nomination:', error);
     throw new Error('Could not submit nomination.', { cause: error });
   }
 }
@@ -376,7 +377,7 @@ export async function castPublicVote(
       voteCount: Number(tally?.count ?? 1),
     };
   } catch (error) {
-    console.error('Failed to cast public vote:', error);
+    logError('Failed to cast public vote:', error);
     throw new Error('Unable to record vote.', { cause: error });
   }
 }
@@ -396,7 +397,7 @@ export async function getWinnerInviteByCode(inviteCodeRaw: string) {
     const isMinor = await isMinorNomination(invite.nominationId);
     return { invite: { ...invite, isMinor }, settings: settings ?? null };
   } catch (error) {
-    console.error('Failed to load winner invite:', error);
+    logError('Failed to load winner invite:', error);
     throw new Error('Unable to load invitation.', { cause: error });
   }
 }
@@ -444,7 +445,7 @@ export async function submitWinnerRsvp(
 
     return updated ?? null;
   } catch (error) {
-    console.error('Failed to update RSVP:', error);
+    logError('Failed to update RSVP:', error);
     throw new Error('Unable to save RSVP response.', { cause: error });
   }
 }
@@ -518,7 +519,7 @@ export async function getJuryWorkspaceData(jurorUid: string) {
       }),
     };
   } catch (error) {
-    console.error('Failed to fetch jury workspace:', error);
+    logError('Failed to fetch jury workspace:', error);
     throw new Error('Unable to load jury workspace.', { cause: error });
   }
 }
@@ -574,7 +575,7 @@ export async function upsertJuryScore(input: {
 
     return saved;
   } catch (error) {
-    console.error('Failed to save jury score:', error);
+    logError('Failed to save jury score:', error);
     throw new Error('Unable to save jury score.', { cause: error });
   }
 }
@@ -731,7 +732,7 @@ export async function getAdminDashboardData() {
       }),
     };
   } catch (error) {
-    console.error('Failed to fetch admin dashboard:', error);
+    logError('Failed to fetch admin dashboard:', error);
     throw new Error('Unable to load admin dashboard.', { cause: error });
   }
 }
@@ -783,7 +784,7 @@ export async function ensureWinnerInviteForNomination(
 
     return created;
   } catch (error) {
-    console.error('Failed to ensure winner invite:', error);
+    logError('Failed to ensure winner invite:', error);
     throw new Error('Unable to create winner invitation.', { cause: error });
   }
 }

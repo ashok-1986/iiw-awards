@@ -1,3 +1,4 @@
+import { logError } from '../lib/logError.ts';
 import { drizzle } from 'drizzle-orm/node-postgres';
 import { Pool } from 'pg';
 import * as schema from './schema.ts';
@@ -20,7 +21,7 @@ export const createPool = () => {
     });
 
     global._postgresPool.on('error', (err) => {
-      console.error('Unexpected error on idle SQL pool client:', err);
+      logError('Unexpected error on idle SQL pool client:', err);
     });
   }
   return global._postgresPool;

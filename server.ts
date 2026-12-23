@@ -1,3 +1,4 @@
+import { logError } from './src/lib/logError.ts';
 import 'dotenv/config';
 import express, { type NextFunction, type Response } from 'express';
 import { and, eq } from 'drizzle-orm';
@@ -42,6 +43,12 @@ const __dirname = path.dirname(__filename);
 const app = express();
 app.set('trust proxy', 1);
 app.use(express.json({ limit: '1mb' }));
+// Without this, Express prints part of a badly formed request body to the log.
+app.use((error: unknown, _req: express.Request, res: express.Response, _next: NextFunction) => {
+  logError('Request body rejected:', error);
+  const status = (error as { status?: number }).status ?? 400;
+  res.status(status).json({ error: 'The request could not be read.' });
+});
 
 // Simple in-memory rate limiter for jury access-code sign-in
 const juryLoginAttempts = new Map<string, { count: number; resetAt: number }>();
@@ -179,7 +186,7 @@ app.get('/api/public/bootstrap', optionalAuth, async (req: AuthRequest, res) => 
     const data = await getPublicBootstrapData(voterToken, includeConfidentialNominees);
     res.json(data);
   } catch (error) {
-    console.error('GET /api/public/bootstrap error:', error);
+    logError('GET /api/public/bootstrap error:', error);
     res.status(500).json({ error: 'Failed to load awards data.' });
   }
 });
@@ -329,7 +336,7 @@ app.post('/api/public/nominations', limitPerIp('nominate', 10, 60 * 60 * 1000), 
 
     res.status(201).json({ nomination: created });
   } catch (error) {
-    console.error('POST /api/public/nominations error:', error);
+    logError('POST /api/public/nominations error:', error);
     res.status(500).json({ error: 'Failed to submit nomination.' });
   }
 });
@@ -376,7 +383,7 @@ app.post('/api/public/votes', requireAuth, requireJury, async (req: AuthRequest,
 
     res.status(201).json(result);
   } catch (error) {
-    console.error('POST /api/public/votes error:', error);
+    logError('POST /api/public/votes error:', error);
     res.status(500).json({ error: 'Failed to record vote.' });
   }
 });
@@ -399,7 +406,7 @@ app.get('/api/public/rsvp/:inviteCode', rsvpLimit, async (req, res) => {
 
     res.json(result);
   } catch (error) {
-    console.error('GET /api/public/rsvp error:', error);
+    logError('GET /api/public/rsvp error:', error);
     res.status(500).json({ error: 'Failed to retrieve invitation.' });
   }
 });
@@ -460,7 +467,7 @@ app.post('/api/public/rsvp/:inviteCode', rsvpLimit, async (req, res) => {
 
     res.json({ invite: { ...updated, isMinor } });
   } catch (error) {
-    console.error('POST /api/public/rsvp error:', error);
+    logError('POST /api/public/rsvp error:', error);
     res.status(500).json({ error: 'Failed to save RSVP.' });
   }
 });
@@ -515,7 +522,7 @@ app.post('/api/auth/jury-login', async (req, res) => {
       },
     });
   } catch (error) {
-    console.error('POST /api/auth/jury-login error:', error);
+    logError('POST /api/auth/jury-login error:', error);
     res.status(500).json({ error: 'Unable to sign in with access code.' });
   }
 });
@@ -540,7 +547,7 @@ app.get('/api/auth/me', requireAuth, async (req: AuthRequest, res) => {
       },
     });
   } catch (error) {
-    console.error('GET /api/auth/me error:', error);
+    logError('GET /api/auth/me error:', error);
     res.status(500).json({ error: 'Failed to verify user session.' });
   }
 });
@@ -572,7 +579,7 @@ app.get('/api/jury/workspace', requireAuth, requireJury, async (req: AuthRequest
       ...data,
     });
   } catch (error) {
-    console.error('GET /api/jury/workspace error:', error);
+    logError('GET /api/jury/workspace error:', error);
     res.status(500).json({ error: 'Failed to load jury workspace.' });
   }
 });
@@ -631,7 +638,7 @@ app.post('/api/jury/scores', requireAuth, requireJury, async (req: AuthRequest, 
 
     res.json({ score: saved });
   } catch (error) {
-    console.error('POST /api/jury/scores error:', error);
+    logError('POST /api/jury/scores error:', error);
     res.status(500).json({ error: 'Failed to save evaluation.' });
   }
 });
@@ -643,7 +650,7 @@ app.get('/api/admin/dashboard', requireAuth, requireAdmin, async (_req, res) => 
     const data = await getAdminDashboardData();
     res.json(data);
   } catch (error) {
-    console.error('GET /api/admin/dashboard error:', error);
+    logError('GET /api/admin/dashboard error:', error);
     res.status(500).json({ error: 'Failed to load admin dashboard.' });
   }
 });
@@ -696,7 +703,7 @@ app.patch('/api/admin/nominations/:id', requireAuth, requireAdmin, async (req, r
 
     res.json({ nomination: updated, winnerInvite });
   } catch (error) {
-    console.error('PATCH /api/admin/nominations error:', error);
+    logError('PATCH /api/admin/nominations error:', error);
     res.status(500).json({ error: 'Failed to update nomination.' });
   }
 });
@@ -711,7 +718,7 @@ app.delete('/api/admin/nominations/:id', requireAuth, requireAdmin, async (req, 
     await db.delete(nominations).where(eq(nominations.id, id));
     res.json({ ok: true });
   } catch (error) {
-    console.error('DELETE /api/admin/nominations error:', error);
+    logError('DELETE /api/admin/nominations error:', error);
     res.status(500).json({ error: 'Failed to delete nomination.' });
   }
 });
@@ -746,7 +753,7 @@ app.post('/api/admin/categories', requireAuth, requireAdmin, async (req, res) =>
 
     res.status(201).json({ category: created });
   } catch (error) {
-    console.error('POST /api/admin/categories error:', error);
+    logError('POST /api/admin/categories error:', error);
     res.status(500).json({ error: 'Failed to create category.' });
   }
 });
@@ -780,7 +787,7 @@ app.patch('/api/admin/categories/:id', requireAuth, requireAdmin, async (req, re
 
     res.json({ category: updated });
   } catch (error) {
-    console.error('PATCH /api/admin/categories error:', error);
+    logError('PATCH /api/admin/categories error:', error);
     res.status(500).json({ error: 'Failed to update category.' });
   }
 });
@@ -820,7 +827,7 @@ app.post('/api/admin/jury', requireAuth, requireAdmin, async (req, res) => {
       },
     });
   } catch (error) {
-    console.error('POST /api/admin/jury error:', error);
+    logError('POST /api/admin/jury error:', error);
     res.status(500).json({ error: 'Failed to authorize jury member.' });
   }
 });
@@ -875,7 +882,7 @@ app.post('/api/admin/jury/bulk', requireAuth, requireAdmin, async (req, res) => 
 
     res.status(201).json({ addedCount: uniqueEmails.length, emails: uniqueEmails });
   } catch (error) {
-    console.error('POST /api/admin/jury/bulk error:', error);
+    logError('POST /api/admin/jury/bulk error:', error);
     res.status(500).json({ error: 'Failed to bulk authorize jury emails.' });
   }
 });
@@ -914,7 +921,7 @@ app.post('/api/admin/jury/:id/generate-code', requireAuth, requireAdmin, async (
       name: existing.name,
     });
   } catch (error) {
-    console.error('POST /api/admin/jury/:id/generate-code error:', error);
+    logError('POST /api/admin/jury/:id/generate-code error:', error);
     res.status(500).json({ error: 'Failed to generate access code.' });
   }
 });
@@ -935,7 +942,7 @@ app.patch('/api/admin/jury/:id', requireAuth, requireAdmin, async (req, res) => 
 
     res.json({ juryMember: updated });
   } catch (error) {
-    console.error('PATCH /api/admin/jury error:', error);
+    logError('PATCH /api/admin/jury error:', error);
     res.status(500).json({ error: 'Failed to update juror.' });
   }
 });
@@ -946,7 +953,7 @@ app.delete('/api/admin/jury/:id', requireAuth, requireAdmin, async (req, res) =>
     await db.delete(juryMembers).where(eq(juryMembers.id, id));
     res.json({ ok: true });
   } catch (error) {
-    console.error('DELETE /api/admin/jury error:', error);
+    logError('DELETE /api/admin/jury error:', error);
     res.status(500).json({ error: 'Failed to remove juror.' });
   }
 });
@@ -1006,7 +1013,7 @@ app.patch('/api/admin/settings', requireAuth, requireAdmin, async (req, res) => 
 
     res.json({ settings: updated });
   } catch (error) {
-    console.error('PATCH /api/admin/settings error:', error);
+    logError('PATCH /api/admin/settings error:', error);
     res.status(500).json({ error: 'Failed to update event settings.' });
   }
 });
@@ -1030,7 +1037,7 @@ app.post('/api/admin/winner-invites', requireAuth, requireAdmin, async (req, res
     }
     res.status(201).json({ invite });
   } catch (error) {
-    console.error('POST /api/admin/winner-invites error:', error);
+    logError('POST /api/admin/winner-invites error:', error);
     res.status(500).json({ error: 'Failed to generate winner invite.' });
   }
 });
@@ -1052,7 +1059,7 @@ app.patch('/api/admin/winner-invites/:id', requireAuth, requireAdmin, async (req
 
     res.json({ invite: updated });
   } catch (error) {
-    console.error('PATCH /api/admin/winner-invites error:', error);
+    logError('PATCH /api/admin/winner-invites error:', error);
     res.status(500).json({ error: 'Failed to update table assignment.' });
   }
 });
