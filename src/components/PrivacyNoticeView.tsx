@@ -9,7 +9,7 @@ const SECTIONS: [string, string][] = [
   ['How long we keep it', 'Unsuccessful nominations are deleted within 6 months after the ceremony. Records of finalists and winners may be kept in the awards archive.'],
   ['Your rights', 'You can ask to see, correct or delete your information, or withdraw consent at any time, free of charge. We reply within one month.'],
   ['If you were nominated by someone else', 'You have the same rights. Contact us and we will remove your nomination if you wish.'],
-  ['Contact and complaints', 'Email inspiringiw@gmail.com. You can also complain to the Information Commissioner\u2019s Office at ico.org.uk.'],
+  ['Contact and complaints', 'Email inspiringiw@gmail.com, support@inspiringindianwomen.org or rashmimishra@inspiringindianwomen.org. You can also complain to the Information Commissioner\u2019s Office at ico.org.uk.'],
 ];
 
 export function PrivacyNoticeView() {

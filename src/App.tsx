@@ -553,6 +553,9 @@ export default function App() {
               >
                 Privacy &amp; GDPR Consent
               </button>
+              <a href="#privacy" className="text-[#F1EAE0] underline underline-offset-4 hover:text-[#E5C158]">
+                Privacy Notice
+              </a>
             </div>
           </div>
         </div>
