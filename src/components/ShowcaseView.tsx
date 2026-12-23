@@ -21,7 +21,7 @@ interface ShowcaseViewProps {
 }
 
 const STATUS_LABEL: Record<string, string> = {
-  winner: 'She Inspires Winner',
+  winner: 'IIW She Inspires Winner',
   finalist: 'Parliamentary Finalist',
   approved: 'Official Nominee',
 };
@@ -274,7 +274,7 @@ export function ShowcaseView({
         <div className="flex flex-col gap-6 border-b border-[#E0D4C1] pb-6">
           <div>
             <p className="text-xs font-semibold tracking-[0.16em] text-[#8C6A12] uppercase">
-              She Inspires Roll of Honour
+              IIW She Inspires Roll of Honour
             </p>
             <h2 className="font-editorial mt-2 text-3xl font-semibold text-[#1E1619] md:text-4xl">
               Nominees &amp; Parliamentary Honorees

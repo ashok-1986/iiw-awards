@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react';
 import { Check, Copy, Download, Share2, X } from 'lucide-react';
 import type { Category, EventSettings, PublicNominee } from '../types.ts';
+import { authFetch } from '../lib/firebase.ts';
 import { generateSocialShareCardPng } from '../utils/imageUtils.ts';
 import { PortraitFrame } from './PortraitFrame.tsx';
 
@@ -47,10 +48,10 @@ export function PublicVotingView({
     setError(null);
     setSubmittingId(nominationId);
     try {
-      const res = await fetch('/api/public/votes', {
+      const res = await authFetch('/api/public/votes', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ categoryId, nominationId, voterToken }),
+        body: JSON.stringify({ categoryId, nominationId }),
       });
       const payload = (await res.json()) as {
         error?: string;

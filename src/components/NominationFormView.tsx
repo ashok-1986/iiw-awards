@@ -6,6 +6,8 @@ import {
   PORTRAIT_RULES,
   type PortraitAnalysisResult,
 } from '../utils/imageUtils.ts';
+import { CONSENT_TEXT } from '../lib/consent.ts';
+import { SENSITIVE_CATEGORY_SLUGS } from '../db/categoriesData.ts';
 import { PortraitFrame } from './PortraitFrame.tsx';
 
 interface NominationFormViewProps {
@@ -26,7 +28,7 @@ export function NominationFormView({
   authHeaderProvider,
 }: NominationFormViewProps) {
   const [nominationType, setNominationType] = useState<'other' | 'self'>('other');
-  const [categoryId, setCategoryId] = useState<number>(categories[0]?.id ?? 0);
+  const [categoryId, setCategoryId] = useState<number>(0);
   const [nomineeName, setNomineeName] = useState('');
   const [nomineeTitle, setNomineeTitle] = useState('');
   const [nomineeOrg, setNomineeOrg] = useState('');
@@ -52,12 +54,14 @@ export function NominationFormView({
   const [portraitError, setPortraitError] = useState<string | null>(null);
   const [processingPhoto, setProcessingPhoto] = useState(false);
 
-  // Live duplicate check state
-  const [dupState, setDupState] = useState<{
-    blocked: boolean;
-    message?: string | null;
-    warning?: string | null;
-  }>({ blocked: false });
+  // Consent
+  const [consentGeneral, setConsentGeneral] = useState(false);
+  const [consentOnBehalf, setConsentOnBehalf] = useState(false);
+  const [consentSensitive, setConsentSensitive] = useState(false);
+  const [isMinor, setIsMinor] = useState(false);
+  const [guardianName, setGuardianName] = useState('');
+  const [guardianEmail, setGuardianEmail] = useState('');
+  const [consentGuardian, setConsentGuardian] = useState(false);
 
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -67,50 +71,11 @@ export function NominationFormView({
   } | null>(null);
 
   const selectedCategory =
-    categories.find((c) => c.id === categoryId) ?? categories[0];
+    categories.find((c) => c.id === categoryId);
 
-  useEffect(() => {
-    const effectiveCatId = categoryId || categories[0]?.id;
-    const trimmedEmail = nomineeEmail.trim();
-    const trimmedName = nomineeName.trim();
-    if (!effectiveCatId || (!trimmedEmail.includes('@') && trimmedName.length < 4)) {
-      setDupState({ blocked: false, message: null, warning: null });
-      return;
-    }
-
-    const controller = new AbortController();
-    const timer = window.setTimeout(async () => {
-      try {
-        const params = new URLSearchParams({
-          categoryId: String(effectiveCatId),
-          email: trimmedEmail,
-          name: trimmedName,
-        });
-        const res = await fetch(
-          `/api/public/nominations/check-duplicate?${params.toString()}`,
-          { signal: controller.signal },
-        );
-        if (!res.ok) return;
-        const data = (await res.json()) as {
-          blocked?: boolean;
-          message?: string | null;
-          warning?: string | null;
-        };
-        setDupState({
-          blocked: Boolean(data.blocked),
-          message: data.message ?? null,
-          warning: data.warning ?? null,
-        });
-      } catch {
-        // Ignore aborted or transient check errors
-      }
-    }, 400);
-
-    return () => {
-      controller.abort();
-      window.clearTimeout(timer);
-    };
-  }, [categoryId, nomineeEmail, nomineeName, categories]);
+  const isSensitive = Boolean(
+    selectedCategory && SENSITIVE_CATEGORY_SLUGS.includes(selectedCategory.slug),
+  );
 
   const processSelectedFile = async (file: File, enableAutoBalance: boolean) => {
     setPortraitError(null);
@@ -163,14 +128,6 @@ export function NominationFormView({
     e.preventDefault();
     setError(null);
 
-    if (dupState.blocked) {
-      setError(
-        dupState.message ||
-          'A nomination for this email already exists in this category.',
-      );
-      return;
-    }
-
     if (portraitUrl && !portraitConfirmed) {
       setError(
         'Please confirm that your uploaded photo is a clear solo portrait of the nominee.',
@@ -181,7 +138,7 @@ export function NominationFormView({
     setSubmitting(true);
 
     try {
-      const effectiveCatId = categoryId || categories[0]?.id;
+      const effectiveCatId = categoryId;
       const authHeaders = await authHeaderProvider();
       const res = await fetch('/api/public/nominations', {
         method: 'POST',
@@ -205,6 +162,13 @@ export function NominationFormView({
           impactSummary,
           keyAchievements,
           portraitUrl,
+          consentGeneral,
+          consentOnBehalf,
+          consentSensitive: isSensitive && consentSensitive,
+          isMinor,
+          guardianName,
+          guardianEmail,
+          consentGuardian,
         }),
       });
 
@@ -241,7 +205,13 @@ export function NominationFormView({
     setImpactSummary('');
     setKeyAchievements('');
     handleClearPortrait();
-    setDupState({ blocked: false });
+    setConsentGeneral(false);
+    setConsentOnBehalf(false);
+    setConsentSensitive(false);
+    setIsMinor(false);
+    setGuardianName('');
+    setGuardianEmail('');
+    setConsentGuardian(false);
     setReceipt(null);
     setError(null);
   };
@@ -251,7 +221,8 @@ export function NominationFormView({
       ? new Date(settings.nominationsCloseAt).toLocaleString('en-GB', {
           dateStyle: 'long',
           timeStyle: 'short',
-        })
+          timeZone: 'Europe/London',
+        }) + ' (UK time)'
       : null;
 
   if (settings && !settings.nominationsOpen) {
@@ -338,11 +309,6 @@ export function NominationFormView({
           entries remain strictly confidential to the IIW Committee and Jury Panel.
         </p>
         <div className="mt-4 flex flex-wrap items-center gap-3 text-xs text-[#6E6164]">
-          <span className="inline-flex items-center gap-1.5 text-[#7A1426] font-medium">
-            <ShieldCheck className="h-3.5 w-3.5" aria-hidden="true" />
-            Duplicate Protection Active
-          </span>
-          <span aria-hidden="true">·</span>
           <span>Solo portrait quality check built in</span>
           {formattedCloseDate && (
             <>
@@ -402,11 +368,12 @@ export function NominationFormView({
               </label>
               <select
                 id="category-select"
-                value={categoryId || categories[0]?.id || ''}
+                value={categoryId || ''}
                 onChange={(e) => setCategoryId(Number(e.target.value))}
                 required
                 className="mt-2 w-full border border-[#D4C5AE] bg-[#FFFDFA] px-4 py-3 text-sm text-[#1E1619] focus:border-[#7A1426] focus:outline-none"
               >
+                <option value="" disabled>Choose a category</option>
                 {categories.map((cat) => (
                   <option key={cat.id} value={cat.id}>
                     {cat.name}
@@ -427,25 +394,6 @@ export function NominationFormView({
               02. Nominated To (Nominee Details)
             </h2>
 
-            {dupState.blocked && dupState.message && (
-              <div
-                role="alert"
-                className="mt-4 flex items-start gap-2.5 border border-[#991B1B]/35 bg-[#FEF2F2] px-4 py-3 text-xs leading-relaxed text-[#991B1B]"
-              >
-                <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
-                <span>{dupState.message}</span>
-              </div>
-            )}
-
-            {!dupState.blocked && dupState.warning && (
-              <div
-                role="status"
-                className="mt-4 flex items-start gap-2.5 border border-[#B45309]/35 bg-[#FFFBEB] px-4 py-3 text-xs leading-relaxed text-[#92400E]"
-              >
-                <Info className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
-                <span>{dupState.warning}</span>
-              </div>
-            )}
 
             <div className="mt-5 grid grid-cols-1 gap-5 sm:grid-cols-2">
               <div>
@@ -641,6 +589,44 @@ export function NominationFormView({
             </div>
           </section>
 
+          {/* Consent */}
+          <section className="royal-gloss-card space-y-4 border border-[#E0D4C1] p-6 text-sm text-[#1E1619] md:p-8">
+            <h2 className="font-editorial text-2xl font-semibold">Your Consent</h2>
+            <label className="flex items-start gap-3">
+              <input type="checkbox" className="mt-1" checked={isMinor} onChange={(e) => setIsMinor(e.target.checked)} />
+              <span>The nominee is under 18.</span>
+            </label>
+            {isMinor && (
+              <div className="space-y-3 border border-[#D4C5AE] p-4">
+                <input required value={guardianName} onChange={(e) => setGuardianName(e.target.value)} placeholder="Parent or guardian name *" aria-label="Parent or guardian name" className="w-full border border-[#D4C5AE] bg-[#FFFDFA] px-4 py-2.5" />
+                <input required type="email" value={guardianEmail} onChange={(e) => setGuardianEmail(e.target.value)} placeholder="Parent or guardian email *" aria-label="Parent or guardian email" className="w-full border border-[#D4C5AE] bg-[#FFFDFA] px-4 py-2.5" />
+                <label className="flex items-start gap-3">
+                  <input required type="checkbox" className="mt-1" checked={consentGuardian} onChange={(e) => setConsentGuardian(e.target.checked)} />
+                  <span>{CONSENT_TEXT.guardian}</span>
+                </label>
+              </div>
+            )}
+            {nominationType === 'other' && (
+              <label className="flex items-start gap-3">
+                <input required type="checkbox" className="mt-1" checked={consentOnBehalf} onChange={(e) => setConsentOnBehalf(e.target.checked)} />
+                <span>{CONSENT_TEXT.onBehalf}</span>
+              </label>
+            )}
+            {isSensitive && (
+              <label className="flex items-start gap-3">
+                <input required type="checkbox" className="mt-1" checked={consentSensitive} onChange={(e) => setConsentSensitive(e.target.checked)} />
+                <span>{CONSENT_TEXT.sensitive}</span>
+              </label>
+            )}
+            <label className="flex items-start gap-3">
+              <input required type="checkbox" className="mt-1" checked={consentGeneral} onChange={(e) => setConsentGeneral(e.target.checked)} />
+              <span>
+                {CONSENT_TEXT.general}{' '}
+                <a href="#privacy" target="_blank" rel="noreferrer" className="font-semibold text-[#7A1426] underline">Read the privacy notice</a>
+              </span>
+            </label>
+          </section>
+
           {error && (
             <div
               role="alert"
@@ -653,7 +639,7 @@ export function NominationFormView({
           <div className="flex items-center justify-end gap-4">
             <button
               type="submit"
-              disabled={submitting || dupState.blocked}
+              disabled={submitting}
               className="royal-gloss-btn-crimson px-8 py-3 text-sm font-semibold text-[#FBF8F3] disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer"
             >
               {submitting ? 'Submitting Dossier...' : 'Submit Nomination'}

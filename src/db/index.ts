@@ -8,7 +8,9 @@ declare global {
 
 export const createPool = () => {
   if (!global._postgresPool) {
-    global._postgresPool = new Pool({
+    // Hosted databases (Neon, Supabase) give one DATABASE_URL, which carries the SSL setting.
+    const url = process.env['DATABASE_URL'];
+    global._postgresPool = new Pool(url ? { connectionString: url, max: 5, connectionTimeoutMillis: 15000 } : {
       host: process.env['SQL_HOST'],
       user: process.env['SQL_USER'],
       password: process.env['SQL_PASSWORD'],

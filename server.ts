@@ -16,7 +16,6 @@ import {
   castPublicVote,
   createNominationRecord,
   ensureWinnerInviteForNomination,
-  findDuplicateNominations,
   getAdminDashboardData,
   getJuryWorkspaceData,
   getPublicBootstrapData,
@@ -33,6 +32,8 @@ import {
   signJurySessionToken,
   verifyAccessCode,
 } from './src/lib/jurySession.ts';
+import { CONSENT_TEXT, NOTICE_VERSION } from './src/lib/consent.ts';
+import { SENSITIVE_CATEGORY_SLUGS } from './src/db/categoriesData.ts';
 import { optionalAuth, requireAuth, type AuthRequest } from './src/middleware/auth.ts';
 
 const __filename = fileURLToPath(import.meta.url);
@@ -85,6 +86,24 @@ function buildJuryCookieHeader(req: express.Request, token: string, maxAgeSecond
   return parts.join('; ');
 }
 
+// In-memory per-IP limiter (resets on restart; fine for a single instance)
+function limitPerIp(name: string, max: number, windowMs: number) {
+  const hits = new Map<string, { count: number; resetAt: number }>();
+  return (req: express.Request, res: Response, next: NextFunction) => {
+    const key = `${name}:${req.ip ?? 'unknown'}`;
+    const now = Date.now();
+    const entry = hits.get(key);
+    if (!entry || entry.resetAt <= now) {
+      hits.set(key, { count: 1, resetAt: now + windowMs });
+    } else if (++entry.count > max) {
+      res.status(429).json({ error: 'Too many requests from this connection. Please try again later.' });
+      return;
+    }
+    next();
+  };
+}
+const rsvpLimit = limitPerIp('rsvp', 20, 15 * 60 * 1000);
+
 const requireJury = async (req: AuthRequest, res: Response, next: NextFunction) => {
   if (!req.user?.uid || !req.user.email) {
     res.status(401).json({ error: 'Authentication required' });
@@ -135,8 +154,7 @@ const requireAdmin = async (req: AuthRequest, res: Response, next: NextFunction)
 app.get('/api/public/bootstrap', optionalAuth, async (req: AuthRequest, res) => {
   try {
     await ensureSeeded();
-    const voterToken =
-      typeof req.query.voterToken === 'string' ? req.query.voterToken : undefined;
+    const voterToken = req.user?.uid;
 
     let includeConfidentialNominees = false;
     if (req.user?.uid && req.user.email) {
@@ -166,60 +184,8 @@ app.get('/api/public/bootstrap', optionalAuth, async (req: AuthRequest, res) => 
   }
 });
 
-// Live duplicate pre-check for nomination form
-app.get('/api/public/nominations/check-duplicate', async (req, res) => {
-  try {
-    await ensureSeeded();
-    const categoryId = Number(req.query.categoryId);
-    const nomineeEmail = typeof req.query.email === 'string' ? req.query.email : '';
-    const nomineeName = typeof req.query.name === 'string' ? req.query.name : '';
-
-    if (!Number.isInteger(categoryId) || categoryId <= 0) {
-      res.json({ blocked: false, warning: null });
-      return;
-    }
-
-    const result = await findDuplicateNominations({
-      categoryId,
-      nomineeEmail,
-      nomineeName,
-    });
-
-    if (result.exactEmailSameCategory) {
-      res.json({
-        blocked: true,
-        existingRef: result.exactEmailSameCategory.referenceCode,
-        message: `A nomination for this email already exists in this category (Ref: ${result.exactEmailSameCategory.referenceCode}). To update details or avoid duplicates, please select another category or contact the IIW Committee.`,
-      });
-      return;
-    }
-
-    if (result.sameNameSameCategory) {
-      res.json({
-        blocked: false,
-        existingRef: result.sameNameSameCategory.referenceCode,
-        warning: `An entry with a matching name already exists in this category (Ref: ${result.sameNameSameCategory.referenceCode}). If this is a different individual, you may continue; otherwise our committee will merge duplicates during review.`,
-      });
-      return;
-    }
-
-    if (result.sameEmailOtherCategoryCount > 0) {
-      res.json({
-        blocked: false,
-        warning: `Note: This nominee email already has ${result.sameEmailOtherCategoryCount} active submission(s) in another category.`,
-      });
-      return;
-    }
-
-    res.json({ blocked: false, warning: null });
-  } catch (error) {
-    console.error('GET /api/public/nominations/check-duplicate error:', error);
-    res.json({ blocked: false, warning: null });
-  }
-});
-
 // Public nomination submission (self or others)
-app.post('/api/public/nominations', optionalAuth, async (req: AuthRequest, res) => {
+app.post('/api/public/nominations', limitPerIp('nominate', 10, 60 * 60 * 1000), optionalAuth, async (req: AuthRequest, res) => {
   try {
     await ensureSeeded();
     const [settings] = await db.select().from(eventSettings).limit(1);
@@ -282,6 +248,22 @@ app.post('/api/public/nominations', optionalAuth, async (req: AuthRequest, res) 
       return;
     }
 
+    const isMinor = body.isMinor === true;
+    const guardianName = String(body.guardianName ?? '').trim().slice(0, 140);
+    const guardianEmail = String(body.guardianEmail ?? '').trim().slice(0, 200);
+    if (body.consentGeneral !== true || (nominationType === 'other' && body.consentOnBehalf !== true)) {
+      res.status(400).json({ error: 'Please tick the consent boxes before submitting.' });
+      return;
+    }
+    if (isMinor && (guardianName.length < 2 || !guardianEmail.includes('@') || body.consentGuardian !== true)) {
+      res.status(400).json({ error: 'For a nominee under 18, parent or guardian details and consent are required.' });
+      return;
+    }
+    if (portraitUrl && !/^data:image\/(jpeg|png|webp);base64,/.test(portraitUrl)) {
+      res.status(400).json({ error: 'Please upload the portrait photo again.' });
+      return;
+    }
+
     if (portraitUrl.length > 350000) {
       res.status(400).json({
         error: 'Portrait image payload is too large. Please upload a smaller image.',
@@ -300,17 +282,17 @@ app.post('/api/public/nominations', optionalAuth, async (req: AuthRequest, res) 
       return;
     }
 
-    const dupCheck = await findDuplicateNominations({
-      categoryId,
-      nomineeEmail,
-      nomineeName,
-    });
-    if (dupCheck.exactEmailSameCategory) {
-      res.status(409).json({
-        error: `Duplicate entry prevented: A nomination using ${nomineeEmail} is already active in "${cat.name}" (Ref: ${dupCheck.exactEmailSameCategory.referenceCode}). Please choose another category or contact the IIW Awards Committee.`,
-      });
+    const sensitive = SENSITIVE_CATEGORY_SLUGS.includes(cat.slug);
+    if (sensitive && body.consentSensitive !== true) {
+      res.status(400).json({ error: 'This category needs the nominee\u2019s explicit consent.' });
       return;
     }
+    const consentText = [
+      CONSENT_TEXT.general,
+      nominationType === 'other' ? CONSENT_TEXT.onBehalf : '',
+      sensitive ? CONSENT_TEXT.sensitive : '',
+      isMinor ? CONSENT_TEXT.guardian : '',
+    ].filter(Boolean).join(' ');
 
     const initials = nomineeName
       .split(/\s+/)
@@ -335,6 +317,14 @@ app.post('/api/public/nominations', optionalAuth, async (req: AuthRequest, res) 
       keyAchievements,
       portraitUrl: portraitUrl || `monogram:${initials || 'AL'}`,
       submittedByUid: req.user?.uid ?? null,
+      consent: {
+        noticeVersion: NOTICE_VERSION,
+        consentText,
+        sensitiveConsent: sensitive,
+        isMinor,
+        guardianName: isMinor ? guardianName : null,
+        guardianEmail: isMinor ? guardianEmail : null,
+      },
     });
 
     res.status(201).json({ nomination: created });
@@ -368,13 +358,11 @@ app.post('/api/public/votes', requireAuth, requireJury, async (req: AuthRequest,
     const body = req.body as Record<string, unknown>;
     const categoryId = Number(body.categoryId);
     const nominationId = Number(body.nominationId);
-    const voterToken = String(body.voterToken ?? '').trim();
+    const voterToken = req.user!.uid;
 
     if (
       !Number.isInteger(categoryId) ||
-      !Number.isInteger(nominationId) ||
-      voterToken.length < 8 ||
-      voterToken.length > 128
+      !Number.isInteger(nominationId)
     ) {
       res.status(400).json({ error: 'Invalid vote payload.' });
       return;
@@ -394,7 +382,7 @@ app.post('/api/public/votes', requireAuth, requireJury, async (req: AuthRequest,
 });
 
 // Public token-gated Winner RSVP lookup and submission
-app.get('/api/public/rsvp/:inviteCode', async (req, res) => {
+app.get('/api/public/rsvp/:inviteCode', rsvpLimit, async (req, res) => {
   try {
     await ensureSeeded();
     const inviteCode = String(req.params.inviteCode ?? '').trim();
@@ -416,7 +404,7 @@ app.get('/api/public/rsvp/:inviteCode', async (req, res) => {
   }
 });
 
-app.post('/api/public/rsvp/:inviteCode', async (req, res) => {
+app.post('/api/public/rsvp/:inviteCode', rsvpLimit, async (req, res) => {
   try {
     await ensureSeeded();
     const inviteCode = String(req.params.inviteCode ?? '').trim();
@@ -430,17 +418,33 @@ app.post('/api/public/rsvp/:inviteCode', async (req, res) => {
       return;
     }
 
-    if (
-      rsvpStatus === 'attending_with_guest' &&
-      String(body.guestName ?? '').trim().length < 2
-    ) {
-      res.status(400).json({ error: 'Please provide your guest’s full name.' });
+    const existing = await getWinnerInviteByCode(inviteCode);
+    if (!existing) {
+      res.status(404).json({ error: 'Invitation code not found.' });
+      return;
+    }
+    const { isMinor } = existing.invite;
+    const guestName = String(body.guestName ?? '').trim().slice(0, 140);
+    // Adults get one guest. A second is accepted only for winners under 18.
+    const guestName2 = isMinor ? String(body.guestName2 ?? '').trim().slice(0, 140) : '';
+
+    if (isMinor && rsvpStatus === 'attending') {
+      res.status(400).json({ error: 'A winner under 18 must attend with a parent or guardian.' });
+      return;
+    }
+    if (rsvpStatus === 'attending_with_guest' && guestName.length < 2) {
+      res.status(400).json({
+        error: isMinor
+          ? 'Please provide the parent or guardian’s full name.'
+          : 'Please provide your guest’s full name.',
+      });
       return;
     }
 
     const updated = await submitWinnerRsvp(inviteCode, {
       rsvpStatus: rsvpStatus as 'attending' | 'attending_with_guest' | 'declined',
-      guestName: typeof body.guestName === 'string' ? body.guestName : undefined,
+      guestName,
+      guestName2,
       dietaryNotes:
         typeof body.dietaryNotes === 'string' ? body.dietaryNotes : undefined,
       specialRequests:
@@ -454,7 +458,7 @@ app.post('/api/public/rsvp/:inviteCode', async (req, res) => {
       return;
     }
 
-    res.json({ invite: updated });
+    res.json({ invite: { ...updated, isMinor } });
   } catch (error) {
     console.error('POST /api/public/rsvp error:', error);
     res.status(500).json({ error: 'Failed to save RSVP.' });
@@ -1120,8 +1124,13 @@ export class ErrorOverlay extends HTMLElement {}
   }
 
   app.listen(port, '0.0.0.0', () => {
-    console.log(`Aurelia Leadership Awards server listening on http://0.0.0.0:${port}`);
+    console.log(`IIW She Inspires Awards server listening on http://0.0.0.0:${port}`);
   });
 }
 
-startServer();
+// Vercel runs the app as a function (see api/index.js), so it must not open its own port there.
+if (!process.env['VERCEL']) {
+  startServer();
+}
+
+export default app;

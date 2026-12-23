@@ -1,3 +1,4 @@
+import crypto from 'crypto';
 import { and, desc, eq, inArray, sql } from 'drizzle-orm';
 import { db } from './index.ts';
 import {
@@ -5,6 +6,7 @@ import {
   eventSettings,
   juryMembers,
   juryScores,
+  nominationConsents,
   nominations,
   publicVotes,
   users,
@@ -246,7 +248,7 @@ export async function getPublicBootstrapData(
       categories: activeCategories,
       nominees: publicNominations.map((n) => ({
         ...n,
-        categoryName: categoryMap.get(n.categoryId) ?? 'She Inspires Honours',
+        categoryName: categoryMap.get(n.categoryId) ?? 'IIW She Inspires Honours',
         voteCount: voteCountMap.get(n.id) ?? 0,
       })),
       votedCategories,
@@ -274,12 +276,14 @@ export async function createNominationRecord(input: {
   keyAchievements: string;
   portraitUrl: string;
   submittedByUid?: string | null;
+  consent: Omit<typeof nominationConsents.$inferInsert, 'id' | 'nominationId' | 'createdAt'>;
 }) {
   try {
-    const suffix = Math.floor(1000 + Math.random() * 9000);
-    const referenceCode = `IIW-2026-${suffix}-${Date.now().toString().slice(-3)}`;
+    const referenceCode = `IIW-2027-${crypto.randomBytes(4).toString('hex').toUpperCase()}`;
 
-    const [created] = await db
+    // Nomination and consent record are saved together or not at all.
+    return await db.transaction(async (tx) => {
+    const [created] = await tx
       .insert(nominations)
       .values({
         referenceCode,
@@ -308,7 +312,9 @@ export async function createNominationRecord(input: {
         status: nominations.status,
       });
 
+    await tx.insert(nominationConsents).values({ ...input.consent, nominationId: created.id });
     return created;
+    });
   } catch (error) {
     console.error('Failed to create nomination:', error);
     throw new Error('Could not submit nomination.', { cause: error });
@@ -346,11 +352,9 @@ export async function castPublicVote(
         voterToken,
       });
     } catch (err: unknown) {
-      const pgCode =
-        typeof err === 'object' && err !== null && 'code' in err
-          ? (err as { code?: string }).code
-          : undefined;
-      if (pgCode === '23505') {
+      // Drizzle wraps the Postgres error, so the code sits on `cause`.
+      const e = err as { code?: string; cause?: { code?: string } };
+      if ((e.cause?.code ?? e.code) === '23505') {
         return {
           ok: false as const,
           code: 409,
@@ -389,11 +393,22 @@ export async function getWinnerInviteByCode(inviteCodeRaw: string) {
     if (!invite) return null;
 
     const [settings] = await db.select().from(eventSettings).limit(1);
-    return { invite, settings: settings ?? null };
+    const isMinor = await isMinorNomination(invite.nominationId);
+    return { invite: { ...invite, isMinor }, settings: settings ?? null };
   } catch (error) {
     console.error('Failed to load winner invite:', error);
     throw new Error('Unable to load invitation.', { cause: error });
   }
+}
+
+// Under-18 is recorded on the nomination consent. Older rows without one count as adult.
+export async function isMinorNomination(nominationId: number) {
+  const [row] = await db
+    .select({ isMinor: nominationConsents.isMinor })
+    .from(nominationConsents)
+    .where(eq(nominationConsents.nominationId, nominationId))
+    .limit(1);
+  return row?.isMinor ?? false;
 }
 
 export async function submitWinnerRsvp(
@@ -401,6 +416,7 @@ export async function submitWinnerRsvp(
   payload: {
     rsvpStatus: 'attending' | 'attending_with_guest' | 'declined';
     guestName?: string;
+    guestName2?: string;
     dietaryNotes?: string;
     specialRequests?: string;
   },
@@ -414,6 +430,10 @@ export async function submitWinnerRsvp(
         guestName:
           payload.rsvpStatus === 'attending_with_guest'
             ? payload.guestName?.trim() || null
+            : null,
+        guestName2:
+          payload.rsvpStatus === 'attending_with_guest'
+            ? payload.guestName2?.trim() || null
             : null,
         dietaryNotes: payload.dietaryNotes?.trim() || null,
         specialRequests: payload.specialRequests?.trim() || null,
@@ -486,10 +506,11 @@ export async function getJuryWorkspaceData(jurorUid: string) {
         const stats = scoreSummary.get(n.id);
         return {
           ...n,
-          categoryName: catMap.get(n.categoryId) ?? 'She Inspires Honours',
-          panelCount: stats?.count ?? 0,
+          categoryName: catMap.get(n.categoryId) ?? 'IIW She Inspires Honours',
+          // Panel figures stay hidden until this juror has scored, to avoid anchoring.
+          panelCount: stats?.myScore ? stats.count : 0,
           panelAverage:
-            stats && stats.count > 0
+            stats?.myScore && stats.count > 0
               ? Number((stats.totalWeightedX100 / stats.count / 100).toFixed(2))
               : null,
           myScore: stats?.myScore ?? null,
@@ -660,7 +681,7 @@ export async function getAdminDashboardData() {
             id: b.id,
             referenceCode: b.referenceCode,
             nomineeName: b.nomineeName,
-            categoryName: catMap.get(b.categoryId) ?? 'She Inspires Honours',
+            categoryName: catMap.get(b.categoryId) ?? 'IIW She Inspires Honours',
             status: b.status as NominationStatus,
             reasons,
           });
@@ -671,7 +692,7 @@ export async function getAdminDashboardData() {
             id: a.id,
             referenceCode: a.referenceCode,
             nomineeName: a.nomineeName,
-            categoryName: catMap.get(a.categoryId) ?? 'She Inspires Honours',
+            categoryName: catMap.get(a.categoryId) ?? 'IIW She Inspires Honours',
             status: a.status as NominationStatus,
             reasons,
           });
@@ -699,7 +720,7 @@ export async function getAdminDashboardData() {
             : null;
         return {
           ...n,
-          categoryName: catMap.get(n.categoryId) ?? 'She Inspires Honours',
+          categoryName: catMap.get(n.categoryId) ?? 'IIW She Inspires Honours',
           voteCount: voteCountMap.get(n.id) ?? 0,
           juryCount: nomScores.length,
           juryAverage: avg,
@@ -744,7 +765,7 @@ export async function ensureWinnerInviteForNomination(
       .where(eq(categories.id, nom.categoryId))
       .limit(1);
 
-    const randomCode = `IIW-${Math.random().toString(36).slice(2, 6).toUpperCase()}-${nom.id}`;
+    const randomCode = `IIW-${crypto.randomBytes(9).toString('base64url').toUpperCase()}-${nom.id}`;
 
     const [created] = await db
       .insert(winnerInvites)
@@ -754,7 +775,7 @@ export async function ensureWinnerInviteForNomination(
         honoreeName: nom.nomineeName,
         honoreeTitle: nom.nomineeTitle,
         honoreeOrg: nom.nomineeOrg,
-        categoryName: cat?.name ?? 'She Inspires Honours',
+        categoryName: cat?.name ?? 'IIW She Inspires Honours',
         tableNumber: tableNumber?.trim() || `Parliamentary Table ${nom.id}`,
         rsvpStatus: 'pending',
       })

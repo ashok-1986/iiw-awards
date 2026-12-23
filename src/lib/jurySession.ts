@@ -4,6 +4,10 @@ export const JURY_SESSION_COOKIE = 'iiw_jury_session';
 export const JURY_TOKEN_PREFIX = 'iiw.';
 const SESSION_TTL_MS = 7 * 24 * 60 * 60 * 1000; // 7 days
 
+if ((process.env['SESSION_SECRET']?.length ?? 0) < 16) {
+  console.warn('SESSION_SECRET is missing or short: jurors will be signed out on every restart.');
+}
+
 // Session signing key from env with secure per-process fallback
 const SECRET =
   process.env['SESSION_SECRET'] && process.env['SESSION_SECRET'].length >= 16
