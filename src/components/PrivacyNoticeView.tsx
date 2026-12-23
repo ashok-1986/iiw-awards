@@ -1,7 +1,7 @@
 import { NOTICE_VERSION } from '../lib/consent.ts';
 
 const SECTIONS: [string, string][] = [
-  ['Who we are', 'Inspiring Indian Women (IIW) runs the She Inspires Awards and decides how your information is used. Alchemetryx builds and runs this website on IIW\u2019s instructions.'],
+  ['Who we are', 'Inspiring Indian Women (IIW) runs the IIW She Inspires Awards and decides how your information is used. Alchemetryx builds and runs this website on IIW\u2019s instructions.'],
   ['What we collect', 'For the nominee: name, role, organisation, email, phone, LinkedIn, photo, and the description of her work. For the person nominating: name, email, phone and relationship. For under-18s: parent or guardian name and email. Some categories also tell us about disability, health or sexual orientation.'],
   ['Why we use it', 'To receive nominations, judge them, contact people about the awards and organise the ceremony. We do not sell it or use it for marketing.'],
   ['Our legal basis', 'Your consent. For information about disability, health or sexual orientation, the nominee\u2019s explicit consent.'],

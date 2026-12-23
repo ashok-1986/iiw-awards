@@ -248,7 +248,7 @@ export async function getPublicBootstrapData(
       categories: activeCategories,
       nominees: publicNominations.map((n) => ({
         ...n,
-        categoryName: categoryMap.get(n.categoryId) ?? 'She Inspires Honours',
+        categoryName: categoryMap.get(n.categoryId) ?? 'IIW She Inspires Honours',
         voteCount: voteCountMap.get(n.id) ?? 0,
       })),
       votedCategories,
@@ -490,7 +490,7 @@ export async function getJuryWorkspaceData(jurorUid: string) {
         const stats = scoreSummary.get(n.id);
         return {
           ...n,
-          categoryName: catMap.get(n.categoryId) ?? 'She Inspires Honours',
+          categoryName: catMap.get(n.categoryId) ?? 'IIW She Inspires Honours',
           // Panel figures stay hidden until this juror has scored, to avoid anchoring.
           panelCount: stats?.myScore ? stats.count : 0,
           panelAverage:
@@ -665,7 +665,7 @@ export async function getAdminDashboardData() {
             id: b.id,
             referenceCode: b.referenceCode,
             nomineeName: b.nomineeName,
-            categoryName: catMap.get(b.categoryId) ?? 'She Inspires Honours',
+            categoryName: catMap.get(b.categoryId) ?? 'IIW She Inspires Honours',
             status: b.status as NominationStatus,
             reasons,
           });
@@ -676,7 +676,7 @@ export async function getAdminDashboardData() {
             id: a.id,
             referenceCode: a.referenceCode,
             nomineeName: a.nomineeName,
-            categoryName: catMap.get(a.categoryId) ?? 'She Inspires Honours',
+            categoryName: catMap.get(a.categoryId) ?? 'IIW She Inspires Honours',
             status: a.status as NominationStatus,
             reasons,
           });
@@ -704,7 +704,7 @@ export async function getAdminDashboardData() {
             : null;
         return {
           ...n,
-          categoryName: catMap.get(n.categoryId) ?? 'She Inspires Honours',
+          categoryName: catMap.get(n.categoryId) ?? 'IIW She Inspires Honours',
           voteCount: voteCountMap.get(n.id) ?? 0,
           juryCount: nomScores.length,
           juryAverage: avg,
@@ -759,7 +759,7 @@ export async function ensureWinnerInviteForNomination(
         honoreeName: nom.nomineeName,
         honoreeTitle: nom.nomineeTitle,
         honoreeOrg: nom.nomineeOrg,
-        categoryName: cat?.name ?? 'She Inspires Honours',
+        categoryName: cat?.name ?? 'IIW She Inspires Honours',
         tableNumber: tableNumber?.trim() || `Parliamentary Table ${nom.id}`,
         rsvpStatus: 'pending',
       })
