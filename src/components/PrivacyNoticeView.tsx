@@ -5,7 +5,7 @@ const SECTIONS: [string, string][] = [
   ['What we collect', 'For the nominee: name, role, organisation, email, phone, LinkedIn, photo, and the description of her work. For the person nominating: name, email, phone and relationship. For under-18s: parent or guardian name and email. Some categories also tell us about disability, health or sexual orientation.'],
   ['Why we use it', 'To receive nominations, judge them, contact people about the awards and organise the ceremony. We do not sell it or use it for marketing.'],
   ['Our legal basis', 'Your consent. For information about disability, health or sexual orientation, the nominee\u2019s explicit consent.'],
-  ['Who sees it', 'IIW administrators, the authorised jury, and our service providers who host the website. Nothing about a nominee is published without her agreement.'],
+  ['Who sees it', 'IIW administrators, the authorised jury, and our service providers who host the website. If the jury confirms a nominee, we will ask her (or her parent or guardian) before posting her name, photo and story on social media for public voting. Nothing about a nominee is published without that agreement.'],
   ['How long we keep it', 'Unsuccessful nominations are deleted within 6 months after the ceremony. Records of finalists and winners may be kept in the awards archive.'],
   ['Your rights', 'You can ask to see, correct or delete your information, or withdraw consent at any time, free of charge. We reply within one month.'],
   ['If you were nominated by someone else', 'You have the same rights. Contact us and we will remove your nomination if you wish.'],
