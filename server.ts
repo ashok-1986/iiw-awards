@@ -1128,4 +1128,9 @@ export class ErrorOverlay extends HTMLElement {}
   });
 }
 
-startServer();
+// Vercel runs the app as a function (see api/index.js), so it must not open its own port there.
+if (!process.env['VERCEL']) {
+  startServer();
+}
+
+export default app;

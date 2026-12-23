@@ -16,3 +16,9 @@
 
 ## Before judging opens
 Conflict of interest declaration, two judging rounds with cut-offs, audit log, nominee notification emails.
+
+## Vercel settings
+- New, empty database: run `migrations/000_fresh_database.sql` once. Skip 001 and 002.
+- Environment variables: `DATABASE_URL` (Postgres in London) and `SESSION_SECRET` (16+ random characters). Redeploy after adding them.
+- Firebase console, Authentication, Settings, Authorised domains: add `iiw-awards.vercel.app`, or Google sign-in will fail.
+- Production branch must be the branch holding these changes.
