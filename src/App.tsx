@@ -7,6 +7,7 @@ import {
 import { AdminDashboardView } from './components/AdminDashboardView.tsx';
 import { JuryStudioView } from './components/JuryStudioView.tsx';
 import { NominationFormView } from './components/NominationFormView.tsx';
+import { PrivacyNoticeView } from './components/PrivacyNoticeView.tsx';
 import { PublicVotingView } from './components/PublicVotingView.tsx';
 import { ShowcaseView } from './components/ShowcaseView.tsx';
 import { TopBar } from './components/TopBar.tsx';
@@ -54,7 +55,7 @@ function readStoredConsent(): ConsentPreferences | null {
 }
 
 function getOrCreateVoterToken(): string {
-  const key = 'aurelia_voter_token_v1';
+  const key = 'iiw_voter_token_v1';
   const existing = window.localStorage.getItem(key);
   if (existing && existing.length >= 12) {
     return existing;
@@ -83,6 +84,7 @@ function parseHashRoute(): {
     'jury',
     'rsvp',
     'admin',
+    'privacy',
   ];
   const view = validViews.includes(pathPart as AppView)
     ? (pathPart as AppView)
@@ -417,6 +419,8 @@ export default function App() {
                 onSessionChange={(nextUser) => setSession(nextUser)}
               />
             )}
+
+            {activeView === 'privacy' && <PrivacyNoticeView />}
 
             {activeView === 'rsvp' && <WinnerRsvpView initialCode={rsvpCode} />}
 

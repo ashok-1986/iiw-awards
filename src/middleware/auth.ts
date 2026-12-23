@@ -41,7 +41,8 @@ async function resolvePrincipalFromRequest(
       const decoded = await adminAuth.verifyIdToken(token);
       return {
         uid: decoded.uid,
-        email: (decoded.email ?? '').toLowerCase(),
+        // Roles are granted by email, so only a verified email counts.
+        email: decoded.email_verified ? (decoded.email ?? '').toLowerCase() : '',
         name: typeof decoded.name === 'string' ? decoded.name : undefined,
         authMethod: 'google',
       };

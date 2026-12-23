@@ -1,4 +1,4 @@
-export type AppView = 'showcase' | 'nominate' | 'vote' | 'jury' | 'rsvp' | 'admin';
+export type AppView = 'showcase' | 'nominate' | 'vote' | 'jury' | 'rsvp' | 'admin' | 'privacy';
 
 export type NominationStatus =
   | 'pending'

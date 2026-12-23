@@ -47,10 +47,10 @@ export function JuryStudioView({
   const [codeError, setCodeError] = useState<string | null>(null);
 
   // Active rubric form state
-  const [visionScore, setVisionScore] = useState(8);
-  const [impactScore, setImpactScore] = useState(8);
-  const [executionScore, setExecutionScore] = useState(8);
-  const [governanceScore, setGovernanceScore] = useState(8);
+  const [visionScore, setVisionScore] = useState(5);
+  const [impactScore, setImpactScore] = useState(5);
+  const [executionScore, setExecutionScore] = useState(5);
+  const [governanceScore, setGovernanceScore] = useState(5);
   const [comments, setComments] = useState('');
   const [saving, setSaving] = useState(false);
   const [saveMessage, setSaveMessage] = useState<string | null>(null);
@@ -145,10 +145,10 @@ export function JuryStudioView({
       setGovernanceScore(activeNominee.myScore.governanceScore);
       setComments(activeNominee.myScore.comments);
     } else {
-      setVisionScore(8);
-      setImpactScore(8);
-      setExecutionScore(8);
-      setGovernanceScore(8);
+      setVisionScore(5);
+      setImpactScore(5);
+      setExecutionScore(5);
+      setGovernanceScore(5);
       setComments('');
     }
     setSaveMessage(null);

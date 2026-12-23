@@ -147,3 +147,18 @@ export const winnerInvites = pgTable('winner_invites', {
   respondedAt: timestamp('responded_at'),
   createdAt: timestamp('created_at').defaultNow().notNull(),
 });
+
+export const nominationConsents = pgTable('nomination_consents', {
+  id: serial('id').primaryKey(),
+  nominationId: integer('nomination_id')
+    .references(() => nominations.id, { onDelete: 'cascade' })
+    .notNull()
+    .unique(),
+  noticeVersion: text('notice_version').notNull(),
+  consentText: text('consent_text').notNull(),
+  sensitiveConsent: boolean('sensitive_consent').notNull().default(false),
+  isMinor: boolean('is_minor').notNull().default(false),
+  guardianName: text('guardian_name'),
+  guardianEmail: text('guardian_email'),
+  createdAt: timestamp('created_at').defaultNow().notNull(),
+});

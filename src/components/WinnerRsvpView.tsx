@@ -129,7 +129,7 @@ export function WinnerRsvpView({ initialCode }: WinnerRsvpViewProps) {
             type="text"
             value={codeInput}
             onChange={(e) => setCodeInput(e.target.value)}
-            placeholder="Enter invitation code (e.g., IIW-GALA-2027)"
+            placeholder="Enter your invitation code"
             className="min-w-[260px] flex-1 border border-[#D4C5AE] bg-[#FFFDFA] px-4 py-3 font-mono text-sm text-[#1E1619] placeholder:text-[#6E6164]/60 focus:border-[#7A1426] focus:outline-none"
           />
           <button
@@ -138,16 +138,6 @@ export function WinnerRsvpView({ initialCode }: WinnerRsvpViewProps) {
             className="bg-[#7A1426] px-6 py-3 text-xs font-semibold text-[#FBF8F3] hover:bg-[#5D0F1D] cursor-pointer disabled:opacity-50"
           >
             {loading ? 'Locating...' : 'Open Invitation'}
-          </button>
-          <button
-            type="button"
-            onClick={() => {
-              setCodeInput('IIW-GALA-2027');
-              void lookupInvite('IIW-GALA-2027');
-            }}
-            className="border border-[#C59B27] bg-[#F1EAE0] px-4 py-3 text-xs font-semibold text-[#4A0E1B] hover:bg-[#E8DEC9] cursor-pointer"
-          >
-            Preview Sample Pass
           </button>
         </form>
 
