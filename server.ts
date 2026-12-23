@@ -34,6 +34,7 @@ import {
   verifyAccessCode,
 } from './src/lib/jurySession.ts';
 import { CONSENT_TEXT, NOTICE_VERSION } from './src/lib/consent.ts';
+import { normaliseLink } from './src/lib/normaliseLink.ts';
 import { SENSITIVE_CATEGORY_SLUGS } from './src/db/categoriesData.ts';
 import { optionalAuth, requireAuth, type AuthRequest } from './src/middleware/auth.ts';
 
@@ -211,7 +212,11 @@ app.post('/api/public/nominations', limitPerIp('nominate', 10, 60 * 60 * 1000), 
     const nomineeOrg = String(body.nomineeOrg ?? '').trim();
     const nomineeEmail = String(body.nomineeEmail ?? '').trim();
     const nomineePhone = String(body.nomineePhone ?? '').trim();
-    const nomineeLinkedin = String(body.nomineeLinkedin ?? '').trim();
+    const nomineeLinkedin = normaliseLink(String(body.nomineeLinkedin ?? '').trim());
+    if (nomineeLinkedin === null) {
+      res.status(400).json({ error: 'Please enter a full web link, such as instagram.com/name, or leave it blank.' });
+      return;
+    }
     const nominatorName =
       nominationType === 'self'
         ? nomineeName

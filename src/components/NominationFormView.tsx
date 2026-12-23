@@ -337,18 +337,18 @@ export function NominationFormView({
                 <button
                   type="button"
                   onClick={() => setNominationType('other')}
-                  className={`py-2.5 text-xs font-semibold transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+                  className={`px-2 py-2.5 text-xs font-semibold leading-snug transition-colors cursor-pointer ${
                     nominationType === 'other'
                       ? 'bg-[#7A1426] text-[#FBF8F3]'
                       : 'text-[#4A3F42] hover:text-[#1E1619]'
                   }`}
                 >
-                  Nominate Another Leader
+                  Nominate Someone Else
                 </button>
                 <button
                   type="button"
                   onClick={() => setNominationType('self')}
-                  className={`py-2.5 text-xs font-semibold transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+                  className={`px-2 py-2.5 text-xs font-semibold leading-snug transition-colors cursor-pointer ${
                     nominationType === 'self'
                       ? 'bg-[#7A1426] text-[#FBF8F3]'
                       : 'text-[#4A3F42] hover:text-[#1E1619]'
@@ -419,14 +419,14 @@ export function NominationFormView({
                   required
                   value={nomineeTitle}
                   onChange={(e) => setNomineeTitle(e.target.value)}
-                  placeholder="e.g., Founder & Community Mentor"
+                  placeholder="e.g., Homemaker, Grandmother, Teacher, Founder"
                   className="mt-2 w-full border border-[#D4C5AE] bg-[#FFFDFA] px-4 py-2.5 text-sm text-[#1E1619] placeholder:text-[#6E6164]/60 focus:border-[#7A1426] focus:outline-none"
                 />
               </div>
 
               <div>
                 <label className="block text-xs font-semibold text-[#4A3F42]">
-                  Organization, Community Group, or City *
+                  Organization / Community Group and City *
                 </label>
                 <input
                   type="text"
@@ -436,6 +436,7 @@ export function NominationFormView({
                   placeholder="e.g., Harrow Women’s Circle, London"
                   className="mt-2 w-full border border-[#D4C5AE] bg-[#FFFDFA] px-4 py-2.5 text-sm text-[#1E1619] placeholder:text-[#6E6164]/60 focus:border-[#7A1426] focus:outline-none"
                 />
+                <p className="mt-1 text-xs text-[#6E6164]">If she is not part of an organisation, just enter her city.</p>
               </div>
 
               <div>
@@ -467,15 +468,19 @@ export function NominationFormView({
 
               <div>
                 <label className="block text-xs font-semibold text-[#4A3F42]">
-                  LinkedIn or Public Bio URL
+                  LinkedIn, Social Media, or Bio Link (Optional)
                 </label>
                 <input
-                  type="url"
+                  type="text"
+                  inputMode="url"
+                  autoCapitalize="none"
+                  maxLength={300}
                   value={nomineeLinkedin}
                   onChange={(e) => setNomineeLinkedin(e.target.value)}
-                  placeholder="https://linkedin.com/in/..."
+                  placeholder="e.g., instagram.com/her.name"
                   className="mt-2 w-full border border-[#D4C5AE] bg-[#FFFDFA] px-4 py-2.5 text-sm text-[#1E1619] placeholder:text-[#6E6164]/60 focus:border-[#7A1426] focus:outline-none"
                 />
+                <p className="mt-1 text-xs text-[#6E6164]">Leave blank if she does not have one.</p>
               </div>
             </div>
           </section>
@@ -594,7 +599,7 @@ export function NominationFormView({
             <h2 className="font-editorial text-2xl font-semibold">Your Consent</h2>
             <label className="flex items-start gap-3">
               <input type="checkbox" className="mt-1" checked={isMinor} onChange={(e) => setIsMinor(e.target.checked)} />
-              <span>The nominee is under 18.</span>
+              <span>The nominee is under 18 (tick only if applicable).</span>
             </label>
             {isMinor && (
               <div className="space-y-3 border border-[#D4C5AE] p-4">
@@ -602,26 +607,26 @@ export function NominationFormView({
                 <input required type="email" value={guardianEmail} onChange={(e) => setGuardianEmail(e.target.value)} placeholder="Parent or guardian email *" aria-label="Parent or guardian email" className="w-full border border-[#D4C5AE] bg-[#FFFDFA] px-4 py-2.5" />
                 <label className="flex items-start gap-3">
                   <input required type="checkbox" className="mt-1" checked={consentGuardian} onChange={(e) => setConsentGuardian(e.target.checked)} />
-                  <span>{CONSENT_TEXT.guardian}</span>
+                  <span>{CONSENT_TEXT.guardian} *</span>
                 </label>
               </div>
             )}
             {nominationType === 'other' && (
               <label className="flex items-start gap-3">
                 <input required type="checkbox" className="mt-1" checked={consentOnBehalf} onChange={(e) => setConsentOnBehalf(e.target.checked)} />
-                <span>{CONSENT_TEXT.onBehalf}</span>
+                <span>{CONSENT_TEXT.onBehalf} *</span>
               </label>
             )}
             {isSensitive && (
               <label className="flex items-start gap-3">
                 <input required type="checkbox" className="mt-1" checked={consentSensitive} onChange={(e) => setConsentSensitive(e.target.checked)} />
-                <span>{CONSENT_TEXT.sensitive}</span>
+                <span>{CONSENT_TEXT.sensitive} *</span>
               </label>
             )}
             <label className="flex items-start gap-3">
               <input required type="checkbox" className="mt-1" checked={consentGeneral} onChange={(e) => setConsentGeneral(e.target.checked)} />
               <span>
-                {CONSENT_TEXT.general}{' '}
+                {CONSENT_TEXT.general} *{' '}
                 <a href="#privacy" target="_blank" rel="noreferrer" className="font-semibold text-[#7A1426] underline">Read the privacy notice</a>
               </span>
             </label>
