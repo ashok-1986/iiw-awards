@@ -13,7 +13,7 @@ import {
   winnerInvites,
 } from './src/db/schema.ts';
 import { ensureSeeded } from './src/db/seed.ts';
-import { addEvidenceFile, getEvidenceFile, isEvidenceReady } from './src/db/evidence.ts';
+import { addEvidenceFile, deleteNominationWithEvidence, getEvidenceFile, isEvidenceReady } from './src/db/evidence.ts';
 import { evidenceType, matchesSignature, MAX_EVIDENCE_BYTES, MAX_EVIDENCE_LINKS } from './src/lib/evidenceRules.ts';
 import {
   castPublicVote,
@@ -822,7 +822,7 @@ app.delete('/api/admin/nominations/:id', requireAuth, requireAdmin, async (req, 
       res.status(400).json({ error: 'Invalid nomination ID.' });
       return;
     }
-    await db.delete(nominations).where(eq(nominations.id, id));
+    await deleteNominationWithEvidence(id);
     res.json({ ok: true });
   } catch (error) {
     logError('DELETE /api/admin/nominations error:', error);

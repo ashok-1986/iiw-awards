@@ -80,3 +80,12 @@ export async function getEvidenceFile(id: number) {
     .limit(1);
   return row?.kind === 'file' && row.data ? row : null;
 }
+
+// Files are removed here as well, because the live table has no foreign key to do it.
+export async function deleteNominationWithEvidence(id: number): Promise<void> {
+  const ready = await isEvidenceReady();
+  await db.transaction(async (tx) => {
+    if (ready) await tx.delete(nominationEvidence).where(eq(nominationEvidence.nominationId, id));
+    await tx.delete(nominations).where(eq(nominations.id, id));
+  });
+}
