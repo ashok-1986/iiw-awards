@@ -199,6 +199,7 @@ export function AdminDashboardView({
   };
 
   const handleDeleteNomination = async (nominationId: number) => {
+    if (!window.confirm('Delete this nomination for good? This cannot be undone. To only hide it, set its status to Archived.')) return;
     setError(null);
     try {
       const res = await authFetch(`/api/admin/nominations/${nominationId}`, {
@@ -292,6 +293,7 @@ export function AdminDashboardView({
   };
 
   const handleRemoveJuror = async (id: number) => {
+    if (!window.confirm('Remove this jury member? They will no longer be able to sign in.')) return;
     await authFetch(`/api/admin/jury/${id}`, { method: 'DELETE' });
     await loadDashboard();
   };
