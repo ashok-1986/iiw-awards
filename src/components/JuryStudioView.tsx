@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState, type FormEvent } from 'react';
 import { Check, Clock, KeyRound, Lock, ShieldAlert } from 'lucide-react';
 import { authFetch } from '../lib/firebase.ts';
+import { EvidenceList } from './EvidenceList.tsx';
 import type {
   Category,
   JuryWorkspaceNominee,
@@ -558,6 +559,13 @@ export function JuryStudioView({
                     </div>
                   </div>
                 </div>
+
+                <section className="border border-[#E0D4C1] bg-[#FFFDFA] p-6 shadow-[0_2px_12px_rgba(74,14,27,0.04)]">
+                  <h3 className="text-xs font-semibold tracking-wider text-[#7A1426] uppercase">
+                    Supporting Evidence
+                  </h3>
+                  <EvidenceList key={activeNominee.id} items={activeNominee.evidence} />
+                </section>
 
                 {/* Weighted Scoring Rubric Form */}
                 <form

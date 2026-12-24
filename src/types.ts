@@ -66,6 +66,14 @@ export interface JuryScoreRecord {
   updatedAt: string;
 }
 
+export interface EvidenceItem {
+  id: number;
+  kind: 'file' | 'link';
+  name: string;
+  mime: string | null;
+  size: number;
+}
+
 export interface JuryWorkspaceNominee {
   id: number;
   referenceCode: string;
@@ -82,6 +90,7 @@ export interface JuryWorkspaceNominee {
   keyAchievements: string;
   portraitUrl: string;
   status: NominationStatus;
+  evidence: EvidenceItem[];
   panelCount: number;
   panelAverage: number | null;
   myScore: JuryScoreRecord | null;
@@ -129,6 +138,7 @@ export interface AdminNomination extends PublicNominee {
   nomineePhone: string | null;
   nominatorEmail: string;
   nominatorPhone: string | null;
+  evidence: EvidenceItem[];
   isMinor: boolean;
   guardianName: string | null;
   guardianEmail: string | null;

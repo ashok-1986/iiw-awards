@@ -6,6 +6,13 @@ import {
   PORTRAIT_RULES,
   type PortraitAnalysisResult,
 } from '../utils/imageUtils.ts';
+import {
+  EVIDENCE_ACCEPT,
+  evidenceType,
+  MAX_EVIDENCE_BYTES,
+  MAX_EVIDENCE_FILES,
+  MAX_EVIDENCE_LINKS,
+} from '../lib/evidenceRules.ts';
 import { CONSENT_TEXT } from '../lib/consent.ts';
 import { SENSITIVE_CATEGORY_SLUGS } from '../db/categoriesData.ts';
 import { PortraitFrame } from './PortraitFrame.tsx';
@@ -13,6 +20,7 @@ import { PortraitFrame } from './PortraitFrame.tsx';
 interface NominationFormViewProps {
   settings: EventSettings | null;
   categories: Category[];
+  evidenceEnabled: boolean;
   isAuthorizedReviewer?: boolean;
   onSubmitted: () => void;
   onNavigate: (view: AppView) => void;
@@ -22,6 +30,7 @@ interface NominationFormViewProps {
 export function NominationFormView({
   settings,
   categories,
+  evidenceEnabled,
   isAuthorizedReviewer = false,
   onSubmitted,
   onNavigate,
@@ -53,6 +62,14 @@ export function NominationFormView({
   const [portraitConfirmed, setPortraitConfirmed] = useState(false);
   const [portraitError, setPortraitError] = useState<string | null>(null);
   const [processingPhoto, setProcessingPhoto] = useState(false);
+
+  // Supporting evidence
+  const [evidenceFiles, setEvidenceFiles] = useState<File[]>([]);
+  const [evidenceLinks, setEvidenceLinks] = useState<string[]>(['']);
+  const [evidenceError, setEvidenceError] = useState<string | null>(null);
+  const [uploadStatus, setUploadStatus] = useState<string | null>(null);
+  const [uploadToken, setUploadToken] = useState('');
+  const [failedUploads, setFailedUploads] = useState<{ file: File; reason: string }[]>([]);
 
   // Consent
   const [consentGeneral, setConsentGeneral] = useState(false);
@@ -124,6 +141,48 @@ export function NominationFormView({
     setPortraitError(null);
   };
 
+  const handleEvidencePick = (e: ChangeEvent<HTMLInputElement>) => {
+    const picked = Array.from(e.target.files ?? []);
+    e.target.value = '';
+    const problems: string[] = [];
+    const accepted = picked.filter((file) => {
+      if (!evidenceType(file.name)) problems.push(`${file.name}: this file type is not accepted.`);
+      else if (file.size > MAX_EVIDENCE_BYTES) problems.push(`${file.name}: larger than 10 MB. Please share it as a link instead.`);
+      else return true;
+      return false;
+    });
+    const next = [...evidenceFiles, ...accepted];
+    if (next.length > MAX_EVIDENCE_FILES) problems.push(`You can add up to ${MAX_EVIDENCE_FILES} files.`);
+    setEvidenceFiles(next.slice(0, MAX_EVIDENCE_FILES));
+    setEvidenceError(problems.join(' ') || null);
+  };
+
+  const uploadEvidence = async (files: File[], token: string) => {
+    const failed: { file: File; reason: string }[] = [];
+    for (const [i, file] of files.entries()) {
+      setUploadStatus(`Uploading file ${i + 1} of ${files.length}...`);
+      try {
+        const res = await fetch('/api/public/evidence', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/octet-stream',
+            'X-Upload-Token': token,
+            'X-File-Name': encodeURIComponent(file.name),
+          },
+          body: file,
+        });
+        if (!res.ok) {
+          const payload = (await res.json().catch(() => ({}))) as { error?: string };
+          failed.push({ file, reason: payload.error ?? 'The upload did not finish.' });
+        }
+      } catch {
+        failed.push({ file, reason: 'The connection was lost.' });
+      }
+    }
+    setUploadStatus(null);
+    setFailedUploads(failed);
+  };
+
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
     setError(null);
@@ -167,6 +226,7 @@ export function NominationFormView({
           impactSummary,
           keyAchievements,
           portraitUrl,
+          evidenceLinks,
           consentGeneral,
           consentOnBehalf,
           consentSensitive: isSensitive && consentSensitive,
@@ -180,14 +240,18 @@ export function NominationFormView({
       const payload = (await res.json()) as {
         error?: string;
         nomination?: { referenceCode: string; nomineeName: string };
+        uploadToken?: string;
       };
 
       if (!res.ok || !payload.nomination) {
         throw new Error(payload.error || 'Submission failed.');
       }
 
+      // The nomination is already safe here, so a failed file never loses the form.
+      const token = payload.uploadToken ?? '';
+      setUploadToken(token);
+      await uploadEvidence(evidenceFiles, token);
       setReceipt(payload.nomination);
-      window.scrollTo({ top: 0 });
       onSubmitted();
     } catch (err) {
       setError(
@@ -197,6 +261,11 @@ export function NominationFormView({
       setSubmitting(false);
     }
   };
+
+  // Runs once the confirmation is on the page, which is much shorter than the form.
+  useEffect(() => {
+    if (receipt) window.scrollTo({ top: 0, behavior: 'instant' });
+  }, [receipt]);
 
   const resetForm = () => {
     setNomineeName('');
@@ -211,6 +280,10 @@ export function NominationFormView({
     setImpactSummary('');
     setKeyAchievements('');
     handleClearPortrait();
+    setEvidenceFiles([]);
+    setEvidenceLinks(['']);
+    setEvidenceError(null);
+    setFailedUploads([]);
     setConsentGeneral(false);
     setConsentOnBehalf(false);
     setConsentSensitive(false);
@@ -285,6 +358,25 @@ export function NominationFormView({
               {receipt.referenceCode}
             </p>
           </div>
+
+          {failedUploads.length > 0 && (
+            <div role="alert" className="mx-auto mt-6 max-w-md border border-[#991B1B]/40 bg-[#FEF2F2] p-4 text-left text-sm text-[#991B1B]">
+              <p className="font-semibold">Your nomination is saved, but these files did not upload:</p>
+              <ul className="mt-2 list-disc space-y-1 pl-5">
+                {failedUploads.map(({ file, reason }, i) => (
+                  <li key={i} className="break-words">{file.name}. {reason}</li>
+                ))}
+              </ul>
+              <button
+                type="button"
+                disabled={uploadStatus !== null}
+                onClick={() => void uploadEvidence(failedUploads.map((f) => f.file), uploadToken)}
+                className="mt-3 border border-[#991B1B]/50 px-4 py-2.5 font-semibold cursor-pointer disabled:opacity-50"
+              >
+                {uploadStatus ?? 'Try Again'}
+              </button>
+            </div>
+          )}
 
           <div className="mt-8 flex flex-wrap justify-center gap-3">
             <button
@@ -602,6 +694,75 @@ export function NominationFormView({
             </div>
           </section>
 
+          {evidenceEnabled && (
+            <section className="royal-gloss-card border border-[#E0D4C1] p-6 md:p-8">
+              <h2 className="font-editorial text-2xl font-semibold text-[#1E1619]">
+                05. Supporting Evidence (Optional)
+              </h2>
+              <p className="mt-2 text-sm leading-relaxed text-[#4A3F42]">
+                Add certificates, press articles, photos of her work or a short video. Only the
+                jury and IIW can see them. Please do not upload passports, bank papers or medical
+                records.
+              </p>
+
+              <label className="mt-5 inline-flex min-h-11 items-center gap-2 border border-[#C59B27] bg-[#FFFDFA] px-4 py-2.5 text-sm font-semibold text-[#7A1426] cursor-pointer focus-within:outline-2 focus-within:outline-[#7A1426]">
+                <Upload className="h-4 w-4" aria-hidden="true" />
+                Add Files
+                <input type="file" multiple accept={EVIDENCE_ACCEPT} onChange={handleEvidencePick} className="sr-only" />
+              </label>
+              <p className="mt-2 text-xs text-[#6E6164]">
+                Up to {MAX_EVIDENCE_FILES} files, 10 MB each. PDF, Word, PowerPoint, Excel, JPG, PNG, WebP, MP4, MOV or WebM.
+              </p>
+              {evidenceError && (
+                <p role="alert" className="mt-2 text-sm text-[#991B1B]">{evidenceError}</p>
+              )}
+              {evidenceFiles.length > 0 && (
+                <ul className="mt-3 space-y-2 text-sm text-[#1E1619]">
+                  {evidenceFiles.map((file, i) => (
+                    <li key={i} className="flex items-center justify-between gap-3 border border-[#E0D4C1] bg-[#F8F4EC] pl-3">
+                      <span className="min-w-0 break-all py-2">{file.name}</span>
+                      <button
+                        type="button"
+                        aria-label={`Remove ${file.name}`}
+                        onClick={() => setEvidenceFiles((prev) => prev.filter((_, n) => n !== i))}
+                        className="min-h-11 shrink-0 px-3 text-xs font-semibold text-[#7A1426] underline cursor-pointer"
+                      >
+                        Remove
+                      </button>
+                    </li>
+                  ))}
+                </ul>
+              )}
+
+              <p className="mt-6 text-xs font-semibold text-[#4A3F42]">Links</p>
+              <p className="mt-1 text-xs text-[#6E6164]">
+                For longer videos, use YouTube or Google Drive. Make sure anyone with the link can open it.
+              </p>
+              {evidenceLinks.map((link, i) => (
+                <input
+                  key={i}
+                  type="text"
+                  inputMode="url"
+                  maxLength={300}
+                  aria-label={`Evidence link ${i + 1}`}
+                  value={link}
+                  onChange={(e) => setEvidenceLinks((prev) => prev.map((v, n) => (n === i ? e.target.value : v)))}
+                  placeholder="e.g., youtube.com/watch?v=..."
+                  className="mt-2 w-full border border-[#D4C5AE] bg-[#FFFDFA] px-4 py-2.5 text-sm text-[#1E1619] placeholder:text-[#6E6164]/60 focus:border-[#7A1426] focus:outline-none"
+                />
+              ))}
+              {evidenceLinks.length < MAX_EVIDENCE_LINKS && (
+                <button
+                  type="button"
+                  onClick={() => setEvidenceLinks((prev) => [...prev, ''])}
+                  className="mt-1 min-h-11 text-xs font-semibold text-[#7A1426] underline cursor-pointer"
+                >
+                  Add another link
+                </button>
+              )}
+            </section>
+          )}
+
           {/* Consent */}
           <section className="royal-gloss-card space-y-4 border border-[#E0D4C1] p-6 text-sm text-[#1E1619] md:p-8">
             <h2 className="font-editorial text-2xl font-semibold">Your Consent</h2>
@@ -817,7 +978,7 @@ export function NominationFormView({
               disabled={submitting}
               className="royal-gloss-btn-crimson px-8 py-3 text-sm font-semibold text-[#FBF8F3] disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer"
             >
-              {submitting ? 'Submitting Dossier...' : 'Submit Nomination'}
+              {submitting ? (uploadStatus ?? 'Submitting Dossier...') : 'Submit Nomination'}
             </button>
           </div>
         </div>

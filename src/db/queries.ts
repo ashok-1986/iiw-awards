@@ -2,12 +2,14 @@ import { logError } from '../lib/logError.ts';
 import crypto from 'crypto';
 import { and, desc, eq, inArray, sql } from 'drizzle-orm';
 import { db } from './index.ts';
+import { getEvidenceByNomination } from './evidence.ts';
 import {
   categories,
   eventSettings,
   juryMembers,
   juryScores,
   nominationConsents,
+  nominationEvidence,
   nominations,
   publicVotes,
   users,
@@ -278,6 +280,7 @@ export async function createNominationRecord(input: {
   impactSummary: string;
   keyAchievements: string;
   portraitUrl: string;
+  evidenceLinks: string[];
   submittedByUid?: string | null;
   consent: Omit<typeof nominationConsents.$inferInsert, 'id' | 'nominationId' | 'createdAt'>;
 }) {
@@ -334,6 +337,11 @@ export async function createNominationRecord(input: {
       });
 
     await tx.insert(nominationConsents).values({ ...input.consent, nominationId: created.id });
+    if (input.evidenceLinks.length > 0) {
+      await tx.insert(nominationEvidence).values(
+        input.evidenceLinks.map((name) => ({ nominationId: created.id, kind: 'link', name })),
+      );
+    }
     return created;
     });
   } catch (error) {
@@ -502,6 +510,7 @@ export async function getJuryWorkspaceData(jurorUid: string) {
       .orderBy(desc(nominations.createdAt));
 
     const allScores = await db.select().from(juryScores);
+    const evidence = await getEvidenceByNomination();
 
     const scoreSummary = new Map<
       number,
@@ -529,6 +538,7 @@ export async function getJuryWorkspaceData(jurorUid: string) {
         return {
           ...n,
           categoryName: catMap.get(n.categoryId) ?? 'IIW She Inspires Honours',
+          evidence: evidence.get(n.id) ?? [],
           // Panel figures stay hidden until this juror has scored, to avoid anchoring.
           panelCount: stats?.myScore ? stats.count : 0,
           panelAverage:
@@ -615,6 +625,7 @@ export async function getAdminDashboardData() {
       .from(nominations)
       .orderBy(desc(nominations.createdAt));
 
+    const evidence = await getEvidenceByNomination();
     const consentRows = await db.select().from(nominationConsents);
     const consentByNom = new Map(consentRows.map((c) => [c.nominationId, c]));
 
@@ -748,6 +759,7 @@ export async function getAdminDashboardData() {
           categoryName: catMap.get(n.categoryId) ?? 'IIW She Inspires Honours',
           voteCount: voteCountMap.get(n.id) ?? 0,
           juryCount: nomScores.length,
+          evidence: evidence.get(n.id) ?? [],
           isMinor: consentByNom.get(n.id)?.isMinor ?? false,
           guardianName: consentByNom.get(n.id)?.guardianName ?? null,
           guardianEmail: consentByNom.get(n.id)?.guardianEmail ?? null,

@@ -1,5 +1,6 @@
 import {
   boolean,
+  customType,
   integer,
   pgTable,
   serial,
@@ -161,5 +162,20 @@ export const nominationConsents = pgTable('nomination_consents', {
   isMinor: boolean('is_minor').notNull().default(false),
   guardianName: text('guardian_name'),
   guardianEmail: text('guardian_email'),
+  createdAt: timestamp('created_at').defaultNow().notNull(),
+});
+
+const bytea = customType<{ data: Buffer; driverData: Buffer }>({ dataType: () => 'bytea' });
+
+export const nominationEvidence = pgTable('nomination_evidence', {
+  id: serial('id').primaryKey(),
+  nominationId: integer('nomination_id')
+    .references(() => nominations.id, { onDelete: 'cascade' })
+    .notNull(),
+  kind: text('kind').notNull(), // 'file' or 'link'
+  name: text('name').notNull(), // file name, or the web address of a link
+  mime: text('mime'),
+  size: integer('size').notNull().default(0),
+  data: bytea('data'),
   createdAt: timestamp('created_at').defaultNow().notNull(),
 });

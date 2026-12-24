@@ -13,6 +13,7 @@ import {
   X,
 } from 'lucide-react';
 import { authFetch } from '../lib/firebase.ts';
+import { EvidenceList } from './EvidenceList.tsx';
 import type {
   AdminNomination,
   Category,
@@ -397,6 +398,7 @@ export function AdminDashboardView({
       'Under 18',
       'Guardian Name',
       'Guardian Email',
+      'Evidence',
     ];
     const rows = nominations.map((n) => [
       n.referenceCode,
@@ -422,6 +424,7 @@ export function AdminDashboardView({
       n.isMinor ? 'Yes' : 'No',
       n.guardianName ?? '',
       n.guardianEmail ?? '',
+      n.evidence.map((e) => e.name).join('; '),
     ]);
     const csv = [header, ...rows]
       .map((row) =>
@@ -1547,6 +1550,11 @@ export function AdminDashboardView({
                   <p className="mt-1 whitespace-pre-line text-xs leading-relaxed text-[#4A3F42]">
                     {inspectItem.keyAchievements}
                   </p>
+                </div>
+
+                <div>
+                  <p className="text-xs font-semibold text-[#7A1426] uppercase">Supporting Evidence</p>
+                  <EvidenceList key={inspectItem.id} items={inspectItem.evidence} />
                 </div>
 
                 <div className="border-t border-[#E0D4C1] pt-4">

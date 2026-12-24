@@ -13,6 +13,8 @@ import {
   winnerInvites,
 } from './src/db/schema.ts';
 import { ensureSeeded } from './src/db/seed.ts';
+import { addEvidenceFile, getEvidenceFile, isEvidenceReady } from './src/db/evidence.ts';
+import { evidenceType, matchesSignature, MAX_EVIDENCE_BYTES, MAX_EVIDENCE_LINKS } from './src/lib/evidenceRules.ts';
 import {
   castPublicVote,
   createNominationRecord,
@@ -32,7 +34,9 @@ import {
   generateAccessCode,
   hashAccessCode,
   signJurySessionToken,
+  signUploadToken,
   verifyAccessCode,
+  verifyUploadToken,
 } from './src/lib/jurySession.ts';
 import { CONSENT_TEXT, NOTICE_VERSION } from './src/lib/consent.ts';
 import { normaliseLink } from './src/lib/normaliseLink.ts';
@@ -192,7 +196,7 @@ app.get('/api/public/bootstrap', optionalAuth, async (req: AuthRequest, res) => 
     }
 
     const data = await getPublicBootstrapData(voterToken, includeConfidentialNominees);
-    res.json(data);
+    res.json({ ...data, evidenceEnabled: await isEvidenceReady() });
   } catch (error) {
     logError('GET /api/public/bootstrap error:', error);
     res.status(500).json({ error: 'Failed to load awards data.' });
@@ -267,6 +271,14 @@ app.post('/api/public/nominations', limitPerIp('nominate', 10, 60 * 60 * 1000), 
       return;
     }
 
+    const evidenceLinks = (Array.isArray(body.evidenceLinks) ? body.evidenceLinks : [])
+      .map((link) => normaliseLink(String(link).trim()))
+      .filter((link) => link !== '');
+    if (evidenceLinks.length > MAX_EVIDENCE_LINKS || evidenceLinks.includes(null)) {
+      res.status(400).json({ error: 'Please check the evidence links. Each should be one full web link, such as youtube.com/watch?v=...' });
+      return;
+    }
+
     const isMinor = body.isMinor === true;
     const guardianName = String(body.guardianName ?? '').trim().slice(0, 140);
     const guardianEmail = String(body.guardianEmail ?? '').trim().slice(0, 200);
@@ -329,6 +341,7 @@ app.post('/api/public/nominations', limitPerIp('nominate', 10, 60 * 60 * 1000), 
       impactSummary,
       keyAchievements,
       portraitUrl,
+      evidenceLinks: (await isEvidenceReady()) ? (evidenceLinks as string[]) : [],
       submittedByUid: req.user?.uid ?? null,
       consent: {
         noticeVersion: NOTICE_VERSION,
@@ -340,7 +353,7 @@ app.post('/api/public/nominations', limitPerIp('nominate', 10, 60 * 60 * 1000), 
       },
     });
 
-    res.status(201).json({ nomination: created });
+    res.status(201).json({ nomination: created, uploadToken: signUploadToken(created.id) });
   } catch (error) {
     if (error instanceof DuplicateSelfNominationError) {
       res.status(409).json({
@@ -352,6 +365,63 @@ app.post('/api/public/nominations', limitPerIp('nominate', 10, 60 * 60 * 1000), 
     res.status(500).json({ error: 'Failed to submit nomination.' });
   }
 });
+
+// Supporting documents, sent one at a time straight after the nomination is saved
+app.post(
+  '/api/public/evidence',
+  limitPerIp('evidence', 60, 60 * 60 * 1000),
+  (req: express.Request, res: express.Response, next: NextFunction) => {
+    // Checked before the file is read, so strangers cannot make us load large files.
+    const nominationId = verifyUploadToken(String(req.headers['x-upload-token'] ?? ''));
+    if (!nominationId) {
+      res.status(403).json({ error: 'The time to add files to this nomination has passed.' });
+      return;
+    }
+    res.locals.nominationId = nominationId;
+    next();
+  },
+  express.raw({ type: 'application/octet-stream', limit: MAX_EVIDENCE_BYTES }),
+  async (req: express.Request, res: express.Response) => {
+    try {
+      let name = '';
+      try {
+        name = decodeURIComponent(String(req.headers['x-file-name'] ?? ''));
+      } catch {
+        // An unreadable name is refused below.
+      }
+      name = name.replace(/[\p{Cc}\p{Cf}/\\]/gu, '').trim().slice(-120);
+      const type = evidenceType(name);
+      if (!type || !Buffer.isBuffer(req.body) || !matchesSignature(name, req.body)) {
+        res.status(400).json({ error: 'This file type is not accepted, or the file is damaged.' });
+        return;
+      }
+      if (!(await isEvidenceReady())) {
+        res.status(503).json({ error: 'File upload is not available right now.' });
+        return;
+      }
+      const result = await addEvidenceFile({
+        nominationId: res.locals.nominationId as number,
+        name,
+        mime: type.mime,
+        data: req.body,
+      });
+      if (result !== 'saved') {
+        res.status(409).json({
+          error: result === 'too_many' ? 'This nomination already has the maximum number of files.' : 'File storage is full. Please contact IIW.',
+        });
+        return;
+      }
+      res.status(201).json({ ok: true });
+    } catch (error) {
+      logError('POST /api/public/evidence error:', error);
+      res.status(500).json({ error: 'The file could not be saved.' });
+    }
+  },
+  (error: unknown, _req: express.Request, res: express.Response, _next: NextFunction) => {
+    const status = (error as { status?: number }).status ?? 400;
+    res.status(status).json({ error: status === 413 ? 'The file is larger than 10 MB.' : 'The file could not be read.' });
+  },
+);
 
 // Confidential Jury Voting (strictly restricted to authorized Jury/Admin after nominations close)
 app.post('/api/public/votes', requireAuth, requireJury, async (req: AuthRequest, res) => {
@@ -593,6 +663,31 @@ app.get('/api/jury/workspace', requireAuth, requireJury, async (req: AuthRequest
   } catch (error) {
     logError('GET /api/jury/workspace error:', error);
     res.status(500).json({ error: 'Failed to load jury workspace.' });
+  }
+});
+
+app.get('/api/jury/evidence/:id', requireAuth, requireJury, async (req: AuthRequest, res) => {
+  try {
+    const resolved = await resolveAndSyncUser(req.user!.uid, req.user!.email ?? '', req.user!.name ?? null);
+    const [settings] = await db.select().from(eventSettings).limit(1);
+    if (!resolved.isAdmin && isNominationsWindowOpen(settings)) {
+      res.status(403).json({ error: 'Documents open after the nominations deadline has passed.' });
+      return;
+    }
+    const id = Number(req.params.id);
+    const file = Number.isInteger(id) && id > 0 && id < 2 ** 31 ? await getEvidenceFile(id) : null;
+    if (!file || (!resolved.isAdmin && file.nominationStatus === 'archived')) {
+      res.status(404).json({ error: 'Document not found.' });
+      return;
+    }
+    res.setHeader('Content-Type', file.mime ?? 'application/octet-stream');
+    res.setHeader('Content-Disposition', `attachment; filename*=UTF-8''${encodeURIComponent(file.name)}`);
+    res.setHeader('X-Content-Type-Options', 'nosniff');
+    res.setHeader('Cache-Control', 'private, no-store');
+    res.end(file.data);
+  } catch (error) {
+    logError('GET /api/jury/evidence error:', error);
+    res.status(500).json({ error: 'Failed to load the document.' });
   }
 });
 

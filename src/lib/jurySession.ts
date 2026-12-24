@@ -121,3 +121,22 @@ export function parseCookieValue(cookieHeader: string | undefined, name: string)
   }
   return null;
 }
+
+// Lets the person who has just submitted a nomination add files to it, for one hour.
+const UPLOAD_TTL_MS = 60 * 60 * 1000;
+const uploadSignature = (body: string) =>
+  crypto.createHmac('sha256', SECRET).update(`evidence.${body}`).digest('base64url');
+
+export function signUploadToken(nominationId: number): string {
+  const body = `${nominationId}.${Date.now() + UPLOAD_TTL_MS}`;
+  return `${body}.${uploadSignature(body)}`;
+}
+
+export function verifyUploadToken(token: string): number | null {
+  const [id, exp, signature] = token.split('.');
+  if (!id || !exp || !signature) return null;
+  const given = Buffer.from(signature);
+  const expected = Buffer.from(uploadSignature(`${id}.${exp}`));
+  if (given.length !== expected.length || !crypto.timingSafeEqual(given, expected)) return null;
+  return Number(exp) > Date.now() ? Number(id) : null;
+}

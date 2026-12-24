@@ -112,6 +112,7 @@ export default function App() {
   const [votedCategories, setVotedCategories] = useState<Record<number, number>>(
     {},
   );
+  const [evidenceEnabled, setEvidenceEnabled] = useState(false);
   const [loadingPublic, setLoadingPublic] = useState(true);
   const [publicError, setPublicError] = useState<string | null>(null);
 
@@ -143,6 +144,7 @@ export default function App() {
         categories?: Category[];
         nominees?: PublicNominee[];
         votedCategories?: Record<number, number>;
+        evidenceEnabled?: boolean;
       };
       if (!res.ok) {
         throw new Error(data.error || 'Failed to load awards data.');
@@ -151,6 +153,7 @@ export default function App() {
       setCategories(data.categories ?? []);
       setNominees(data.nominees ?? []);
       setVotedCategories(data.votedCategories ?? {});
+      setEvidenceEnabled(Boolean(data.evidenceEnabled));
     } catch (err) {
       setPublicError(
         err instanceof Error ? err.message : 'Unable to connect to awards server.',
@@ -347,6 +350,7 @@ export default function App() {
               <NominationFormView
                 settings={settings}
                 categories={categories}
+                evidenceEnabled={evidenceEnabled}
                 isAuthorizedReviewer={Boolean(session?.isAdmin || session?.isJury)}
                 onSubmitted={() => void loadPublicData()}
                 onNavigate={(v) => navigateTo(v)}
