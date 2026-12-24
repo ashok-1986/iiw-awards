@@ -1,6 +1,6 @@
 import crypto from 'crypto';
 
-export const JURY_SESSION_COOKIE = 'iiw_jury_session';
+export const JURY_SESSION_COOKIE = '__session' /* Firebase Hosting forwards only this cookie */;
 export const JURY_TOKEN_PREFIX = 'iiw.';
 const SESSION_TTL_MS = 7 * 24 * 60 * 60 * 1000; // 7 days
 

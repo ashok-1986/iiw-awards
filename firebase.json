@@ -1,0 +1,10 @@
+{
+  "hosting": {
+    "site": "iiw-awards",
+    "public": "hosting",
+    "ignore": ["firebase.json", "**/.*"],
+    "rewrites": [
+      { "source": "**", "run": { "serviceId": "iiw-awards", "region": "europe-west2" } }
+    ]
+  }
+}

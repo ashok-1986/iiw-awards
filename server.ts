@@ -94,11 +94,17 @@ function buildJuryCookieHeader(req: express.Request, token: string, maxAgeSecond
   return parts.join('; ');
 }
 
+// Behind Firebase Hosting req.ip is Google's proxy, so use the visitor address it passes on.
+function clientIp(req: express.Request): string {
+  const forwarded = req.headers['fastly-client-ip'];
+  return (typeof forwarded === 'string' && forwarded) || req.ip || 'unknown';
+}
+
 // In-memory per-IP limiter (resets on restart; fine for a single instance)
 function limitPerIp(name: string, max: number, windowMs: number) {
   const hits = new Map<string, { count: number; resetAt: number }>();
   return (req: express.Request, res: Response, next: NextFunction) => {
-    const key = `${name}:${req.ip ?? 'unknown'}`;
+    const key = `${name}:${clientIp(req)}`;
     const now = Date.now();
     const entry = hits.get(key);
     if (!entry || entry.resetAt <= now) {
@@ -490,7 +496,7 @@ app.post('/api/auth/jury-login', async (req, res) => {
       return;
     }
 
-    const rateKey = `${req.ip || 'unknown'}:${email}`;
+    const rateKey = `${clientIp(req)}:${email}`;
     if (isJuryLoginRateLimited(rateKey)) {
       res.status(429).json({
         error: 'Too many unsuccessful sign-in attempts. Please wait 15 minutes and try again.',

@@ -44,6 +44,13 @@ const DUPLICATE_REASON_LABEL: Record<DuplicateMatch['reasons'][number], string> 
   same_phone: 'Same phone number',
 };
 
+// Public text must never run as a spreadsheet formula.
+function csvCell(value: unknown): string {
+  const text = String(value);
+  const safe = /^[=+\-@\t\r]/.test(text) ? `'${text}` : text;
+  return `"${safe.replace(/"/g, '""')}"`;
+}
+
 export function AdminDashboardView({
   session,
   authReady,
@@ -378,6 +385,13 @@ export function AdminDashboardView({
       'Nominee Email',
       'Nominator Name',
       'Nominator Email',
+      'Nominee Phone',
+      'Nominator Phone',
+      'Relationship',
+      'Link',
+      'Impact Summary',
+      'Achievements',
+      'Submitted',
     ];
     const rows = nominations.map((n) => [
       n.referenceCode,
@@ -393,13 +407,21 @@ export function AdminDashboardView({
       n.nomineeEmail,
       n.nominatorName,
       n.nominatorEmail,
+      n.nomineePhone ?? '',
+      n.nominatorPhone ?? '',
+      n.nominatorRelation,
+      n.nomineeLinkedin ?? '',
+      n.impactSummary,
+      n.keyAchievements,
+      n.createdAt,
     ]);
     const csv = [header, ...rows]
       .map((row) =>
-        row.map((cell) => `"${String(cell).replace(/"/g, '""')}"`).join(','),
+        row.map(csvCell).join(','),
       )
       .join('\n');
-    const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+    // The byte order mark makes Excel read accents and Indian scripts correctly.
+    const blob = new Blob(['\uFEFF', csv], { type: 'text/csv;charset=utf-8;' });
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
