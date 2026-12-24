@@ -292,7 +292,7 @@ export default function App() {
 
         {loadingPublic ? (
           <div className="mx-auto max-w-[1320px] px-6 py-24 text-center text-sm text-[#6E6164]">
-            Preparing the IIW She Inspires Awards Showcase...
+            Loading IIW She Inspires Awards...
           </div>
         ) : (
           <>

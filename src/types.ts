@@ -129,6 +129,9 @@ export interface AdminNomination extends PublicNominee {
   nomineePhone: string | null;
   nominatorEmail: string;
   nominatorPhone: string | null;
+  isMinor: boolean;
+  guardianName: string | null;
+  guardianEmail: string | null;
   juryCount: number;
   juryAverage: number | null;
   juryScores: JuryScoreRecord[];

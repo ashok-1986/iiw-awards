@@ -50,7 +50,7 @@ export function TopBar({
   return (
     <header className="royal-gloss-header sticky top-0 z-40 border-b border-[#C59B27]/40 backdrop-blur-md no-print">
       <div className="h-[3px] w-full bg-gradient-to-r from-[#4A0E1B] via-[#E2BE57] to-[#4A0E1B]" />
-      <div className="mx-auto flex max-w-[1320px] items-center justify-between gap-6 px-6 py-2.5">
+      <div className="mx-auto flex max-w-[1320px] items-center justify-between gap-3 px-4 py-2.5 sm:gap-6 sm:px-6">
         {/* Zone 1: Transparent client emblem logo */}
         <button
           type="button"
@@ -93,7 +93,7 @@ export function TopBar({
         </nav>
 
         {/* Zone 3: Single primary action button + optional sign out for non-admin jurors */}
-        <div className="flex items-center gap-3 shrink-0">
+        <div className="flex items-center gap-2 shrink-0 sm:gap-3">
           {session && !session.isAdmin && (
             <button
               type="button"
@@ -107,7 +107,7 @@ export function TopBar({
           <button
             type="button"
             onClick={handlePrimaryAction}
-            className={`royal-gloss-btn-crimson px-4 py-2 text-xs font-semibold tracking-wide text-[#FBF8F3] whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#7A1426] ${
+            className={`royal-gloss-btn-crimson px-3 py-2 text-xs sm:px-4 font-semibold tracking-wide text-[#FBF8F3] whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#7A1426] ${
               activeView === 'admin' || activeView === 'jury'
                 ? 'ring-1 ring-[#E2BE57]/70'
                 : ''

@@ -187,6 +187,7 @@ export function NominationFormView({
       }
 
       setReceipt(payload.nomination);
+      window.scrollTo({ top: 0 });
       onSubmitted();
     } catch (err) {
       setError(
@@ -342,6 +343,7 @@ export function NominationFormView({
                 <button
                   type="button"
                   onClick={() => setNominationType('other')}
+                  aria-pressed={nominationType === 'other'}
                   className={`px-2 py-2.5 text-xs font-semibold leading-snug transition-colors cursor-pointer ${
                     nominationType === 'other'
                       ? 'bg-[#7A1426] text-[#FBF8F3]'
@@ -353,6 +355,7 @@ export function NominationFormView({
                 <button
                   type="button"
                   onClick={() => setNominationType('self')}
+                  aria-pressed={nominationType === 'self'}
                   className={`px-2 py-2.5 text-xs font-semibold leading-snug transition-colors cursor-pointer ${
                     nominationType === 'self'
                       ? 'bg-[#7A1426] text-[#FBF8F3]'
@@ -402,10 +405,10 @@ export function NominationFormView({
 
             <div className="mt-5 grid grid-cols-1 gap-5 sm:grid-cols-2">
               <div>
-                <label className="block text-xs font-semibold text-[#4A3F42]">
+                <label htmlFor="nominee-name" className="block text-xs font-semibold text-[#4A3F42]">
                   Nominee Full Name *
                 </label>
-                <input
+                <input id="nominee-name" maxLength={140}
                   type="text"
                   required
                   value={nomineeName}
@@ -416,10 +419,10 @@ export function NominationFormView({
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-[#4A3F42]">
+                <label htmlFor="nominee-role" className="block text-xs font-semibold text-[#4A3F42]">
                   Role, Profession, or Vocation *
                 </label>
-                <input
+                <input id="nominee-role" maxLength={160}
                   type="text"
                   required
                   value={nomineeTitle}
@@ -430,10 +433,10 @@ export function NominationFormView({
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-[#4A3F42]">
+                <label htmlFor="nominee-org" className="block text-xs font-semibold text-[#4A3F42]">
                   Organization / Community Group and City *
                 </label>
-                <input
+                <input id="nominee-org" maxLength={160}
                   type="text"
                   required
                   value={nomineeOrg}
@@ -445,10 +448,10 @@ export function NominationFormView({
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-[#4A3F42]">
+                <label htmlFor="nominee-email" className="block text-xs font-semibold text-[#4A3F42]">
                   Nominee Email Address *
                 </label>
-                <input
+                <input id="nominee-email"
                   type="email"
                   required
                   value={nomineeEmail}
@@ -459,10 +462,10 @@ export function NominationFormView({
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-[#4A3F42]">
+                <label htmlFor="nominee-phone" className="block text-xs font-semibold text-[#4A3F42]">
                   Direct Phone (Confidential)
                 </label>
-                <input
+                <input id="nominee-phone"
                   type="tel"
                   value={nomineePhone}
                   onChange={(e) => setNomineePhone(e.target.value)}
@@ -472,10 +475,10 @@ export function NominationFormView({
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-[#4A3F42]">
+                <label htmlFor="nominee-link" className="block text-xs font-semibold text-[#4A3F42]">
                   LinkedIn, Social Media, or Bio Link (Optional)
                 </label>
-                <input
+                <input id="nominee-link"
                   type="text"
                   inputMode="url"
                   autoCapitalize="none"
@@ -499,10 +502,10 @@ export function NominationFormView({
 
               <div className="mt-5 grid grid-cols-1 gap-5 sm:grid-cols-2">
                 <div>
-                  <label className="block text-xs font-semibold text-[#4A3F42]">
+                  <label htmlFor="your-name" className="block text-xs font-semibold text-[#4A3F42]">
                     Your Full Name *
                   </label>
-                  <input
+                  <input id="your-name" autoComplete="name" maxLength={140}
                     type="text"
                     required
                     value={nominatorName}
@@ -513,10 +516,10 @@ export function NominationFormView({
                 </div>
 
                 <div>
-                  <label className="block text-xs font-semibold text-[#4A3F42]">
+                  <label htmlFor="your-email" className="block text-xs font-semibold text-[#4A3F42]">
                     Your Email *
                   </label>
-                  <input
+                  <input id="your-email" autoComplete="email"
                     type="email"
                     required
                     value={nominatorEmail}
@@ -527,10 +530,10 @@ export function NominationFormView({
                 </div>
 
                 <div>
-                  <label className="block text-xs font-semibold text-[#4A3F42]">
+                  <label htmlFor="your-phone" className="block text-xs font-semibold text-[#4A3F42]">
                     Your Phone
                   </label>
-                  <input
+                  <input id="your-phone" autoComplete="tel"
                     type="tel"
                     value={nominatorPhone}
                     onChange={(e) => setNominatorPhone(e.target.value)}
@@ -540,10 +543,10 @@ export function NominationFormView({
                 </div>
 
                 <div>
-                  <label className="block text-xs font-semibold text-[#4A3F42]">
+                  <label htmlFor="your-relation" className="block text-xs font-semibold text-[#4A3F42]">
                     Relationship to Nominee *
                   </label>
-                  <select
+                  <select id="your-relation"
                     value={nominatorRelation}
                     onChange={(e) => setNominatorRelation(e.target.value)}
                     className="mt-2 w-full border border-[#D4C5AE] bg-[#FFFDFA] px-4 py-2.5 text-sm text-[#1E1619] focus:border-[#7A1426] focus:outline-none"
@@ -568,10 +571,10 @@ export function NominationFormView({
 
             <div className="mt-5 space-y-5">
               <div>
-                <label className="block text-xs font-semibold text-[#4A3F42]">
+                <label htmlFor="impact" className="block text-xs font-semibold text-[#4A3F42]">
                   Impact Summary * (minimum 20 characters)
                 </label>
-                <textarea
+                <textarea id="impact" maxLength={3000}
                   required
                   minLength={20}
                   rows={4}
@@ -583,10 +586,10 @@ export function NominationFormView({
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-[#4A3F42]">
+                <label htmlFor="achievements" className="block text-xs font-semibold text-[#4A3F42]">
                   Key Contributions &amp; Achievements *
                 </label>
-                <textarea
+                <textarea id="achievements" maxLength={3000}
                   required
                   minLength={10}
                   rows={4}
@@ -792,7 +795,7 @@ export function NominationFormView({
             <p className="mt-4 text-[11px] leading-relaxed text-[#6E6164]">
               Note: Quality checks run locally in your browser before submission.
               Our committee also reviews every photo to confirm solo framing and
-              clarity before approving entries for public voting.
+              clarity before approving entries.
             </p>
           </div>
         </aside>

@@ -392,6 +392,9 @@ export function AdminDashboardView({
       'Impact Summary',
       'Achievements',
       'Submitted',
+      'Under 18',
+      'Guardian Name',
+      'Guardian Email',
     ];
     const rows = nominations.map((n) => [
       n.referenceCode,
@@ -414,6 +417,9 @@ export function AdminDashboardView({
       n.impactSummary,
       n.keyAchievements,
       n.createdAt,
+      n.isMinor ? 'Yes' : 'No',
+      n.guardianName ?? '',
+      n.guardianEmail ?? '',
     ]);
     const csv = [header, ...rows]
       .map((row) =>
@@ -693,6 +699,9 @@ export function AdminDashboardView({
                               <p className="text-[#6E6164]">
                                 {nom.nomineeTitle} · {nom.nomineeOrg}
                               </p>
+                              {nom.isMinor && (
+                                <p className="mt-1 font-semibold text-[#7A1426]">Under 18</p>
+                              )}
                               {nom.status !== 'archived' && matchCount > 0 && (
                                 <p className="mt-1 inline-flex items-center gap-1 font-medium text-[#92400E]">
                                   <AlertTriangle
@@ -1456,6 +1465,11 @@ export function AdminDashboardView({
                   <p className="text-sm text-[#4A3F42]">
                     {inspectItem.nomineeTitle} · {inspectItem.nomineeOrg}
                   </p>
+                  {inspectItem.isMinor && (
+                    <p className="mt-1 text-sm font-semibold text-[#7A1426]">
+                      Under 18. Parent or guardian: {inspectItem.guardianName} ({inspectItem.guardianEmail})
+                    </p>
+                  )}
                 </div>
 
                 {(inspectItem.duplicateMatches?.length ?? 0) > 0 &&

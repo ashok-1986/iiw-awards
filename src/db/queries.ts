@@ -615,6 +615,9 @@ export async function getAdminDashboardData() {
       .from(nominations)
       .orderBy(desc(nominations.createdAt));
 
+    const consentRows = await db.select().from(nominationConsents);
+    const consentByNom = new Map(consentRows.map((c) => [c.nominationId, c]));
+
     const allScores = await db
       .select()
       .from(juryScores)
@@ -745,6 +748,9 @@ export async function getAdminDashboardData() {
           categoryName: catMap.get(n.categoryId) ?? 'IIW She Inspires Honours',
           voteCount: voteCountMap.get(n.id) ?? 0,
           juryCount: nomScores.length,
+          isMinor: consentByNom.get(n.id)?.isMinor ?? false,
+          guardianName: consentByNom.get(n.id)?.guardianName ?? null,
+          guardianEmail: consentByNom.get(n.id)?.guardianEmail ?? null,
           juryAverage: avg,
           juryScores: nomScores,
           winnerInvite: inviteByNom.get(n.id) ?? null,
