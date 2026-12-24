@@ -128,7 +128,12 @@ export function NominationFormView({
     e.preventDefault();
     setError(null);
 
-    if (portraitUrl && !portraitConfirmed) {
+    if (!portraitUrl) {
+      setError('Please add a photo of the nominee before submitting.');
+      return;
+    }
+
+    if (!portraitConfirmed) {
       setError(
         'Please confirm that your uploaded photo is a clear solo portrait of the nominee.',
       );
@@ -631,36 +636,16 @@ export function NominationFormView({
               </span>
             </label>
           </section>
-
-          {error && (
-            <div
-              role="alert"
-              className="border border-[#991B1B]/40 bg-[#FEF2F2] px-4 py-3 text-sm text-[#991B1B]"
-            >
-              {error}
-            </div>
-          )}
-
-          <div className="flex items-center justify-end gap-4">
-            <button
-              type="submit"
-              disabled={submitting}
-              className="royal-gloss-btn-crimson px-8 py-3 text-sm font-semibold text-[#FBF8F3] disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer"
-            >
-              {submitting ? 'Submitting Dossier...' : 'Submit Nomination'}
-            </button>
-          </div>
         </div>
 
         {/* Right Column: Portrait Guidelines, Quality Check & Enhancement Disclosure */}
         <aside className="space-y-6 lg:col-span-4">
           <div className="royal-gloss-card border border-[#E0D4C1] p-6">
             <h2 className="font-editorial text-2xl font-semibold text-[#1E1619]">
-              Nominee Portrait
+              Nominee Photo *
             </h2>
             <p className="mt-1 text-xs leading-relaxed text-[#6E6164]">
-              Upload a clear solo head-and-shoulders photo or use an embossed
-              monogram card.
+              A clear head-and-shoulders photo of the nominee alone is required.
             </p>
 
             {/* Portrait Requirements Checklist */}
@@ -734,7 +719,7 @@ export function NominationFormView({
                   onClick={handleClearPortrait}
                   className="w-full py-1.5 text-xs text-[#6E6164] hover:text-[#7A1426] cursor-pointer"
                 >
-                  Use Monogram Portrait Instead
+                  Remove Photo
                 </button>
               )}
             </div>
@@ -793,7 +778,7 @@ export function NominationFormView({
                     type="checkbox"
                     checked={portraitConfirmed}
                     onChange={(e) => setPortraitConfirmed(e.target.checked)}
-                    required={Boolean(portraitUrl)}
+                    required
                     className="mt-0.5 h-4 w-4 shrink-0 accent-[#7A1426]"
                   />
                   <span className="leading-relaxed">
@@ -811,6 +796,28 @@ export function NominationFormView({
             </p>
           </div>
         </aside>
+
+        {/* After the photo box, so on a phone the button comes last */}
+        <div className="space-y-8 lg:col-span-8">
+          {error && (
+            <div
+              role="alert"
+              className="border border-[#991B1B]/40 bg-[#FEF2F2] px-4 py-3 text-sm text-[#991B1B]"
+            >
+              {error}
+            </div>
+          )}
+
+          <div className="flex items-center justify-end gap-4">
+            <button
+              type="submit"
+              disabled={submitting}
+              className="royal-gloss-btn-crimson px-8 py-3 text-sm font-semibold text-[#FBF8F3] disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer"
+            >
+              {submitting ? 'Submitting Dossier...' : 'Submit Nomination'}
+            </button>
+          </div>
+        </div>
       </form>
     </div>
   );

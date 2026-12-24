@@ -277,8 +277,8 @@ app.post('/api/public/nominations', limitPerIp('nominate', 10, 60 * 60 * 1000), 
       res.status(400).json({ error: 'For a nominee under 18, parent or guardian details and consent are required.' });
       return;
     }
-    if (portraitUrl && !/^data:image\/(jpeg|png|webp);base64,/.test(portraitUrl)) {
-      res.status(400).json({ error: 'Please upload the portrait photo again.' });
+    if (!/^data:image\/(jpeg|png|webp);base64,./.test(portraitUrl)) {
+      res.status(400).json({ error: 'Please add a photo of the nominee before submitting.' });
       return;
     }
 
@@ -312,12 +312,6 @@ app.post('/api/public/nominations', limitPerIp('nominate', 10, 60 * 60 * 1000), 
       isMinor ? CONSENT_TEXT.guardian : '',
     ].filter(Boolean).join(' ');
 
-    const initials = nomineeName
-      .split(/\s+/)
-      .slice(0, 2)
-      .map((s) => s[0]?.toUpperCase() ?? '')
-      .join('');
-
     const created = await createNominationRecord({
       categoryId,
       nominationType,
@@ -333,7 +327,7 @@ app.post('/api/public/nominations', limitPerIp('nominate', 10, 60 * 60 * 1000), 
       nominatorRelation,
       impactSummary,
       keyAchievements,
-      portraitUrl: portraitUrl || `monogram:${initials || 'AL'}`,
+      portraitUrl,
       submittedByUid: req.user?.uid ?? null,
       consent: {
         noticeVersion: NOTICE_VERSION,
