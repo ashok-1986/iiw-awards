@@ -456,8 +456,7 @@ export default function App() {
               {settings?.title ?? 'IIW She Inspires Awards'}
             </p>
             <p className="mt-1 text-xs text-[#F1EAE0]">
-              Organized by Inspiring Indian Women (IIW) · Hosted by Hon. MP
-              Padmashree Mr Bob Blackman &amp; Hon. MP Ms Joy Morrissey
+              Organized by Inspiring Indian Women (IIW)
             </p>
             <p className="mt-1 text-xs text-[#E5DCCD]/80">
               {settings?.venueName ??

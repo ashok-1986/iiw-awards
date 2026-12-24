@@ -175,7 +175,7 @@ export function WinnerRsvpView({ initialCode }: WinnerRsvpViewProps) {
 
               <div className="py-8 text-center">
                 <p className="text-xs font-semibold tracking-[0.2em] text-[#8C6A12] uppercase">
-                  Inspiring Indian Women (IIW) · Hosted by Hon. MP Padmashree Mr Bob Blackman &amp; Hon. MP Ms Joy Morrissey
+                  Inspiring Indian Women (IIW)
                 </p>
                 <h2 className="font-editorial mt-4 text-4xl font-semibold text-[#1E1619] md:text-5xl">
                   {invite.honoreeName}

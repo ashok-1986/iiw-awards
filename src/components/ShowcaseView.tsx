@@ -109,9 +109,7 @@ export function ShowcaseView({
             <p className="mt-6 max-w-2xl text-base leading-relaxed text-[#4A3F42]">
               Organized annually by Inspiring Indian Women (IIW) to empower and
               recognize Indian women living in the UK and around the world. Honorees
-              are felicitated at the historic grand hall of the Palace of Westminster,
-              hosted by Honourable MP Padmashree Mr Bob Blackman and Honourable MP Ms
-              Joy Morrissey.
+              are felicitated at the historic grand hall of the Palace of Westminster.
             </p>
           </div>
 
@@ -185,9 +183,6 @@ export function ShowcaseView({
               </p>
               <p className="font-editorial mt-1 text-2xl font-medium text-[#FBF8F3]">
                 Palace of Westminster Celebration
-              </p>
-              <p className="mt-1 text-xs text-[#F1EAE0]">
-                Hosted by Hon. MP Padmashree Mr Bob Blackman &amp; Hon. MP Ms Joy Morrissey
               </p>
             </div>
           </div>
