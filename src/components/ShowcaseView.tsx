@@ -108,7 +108,7 @@ export function ShowcaseView({
             </h1>
             <p className="mt-6 max-w-2xl text-base leading-relaxed text-[#4A3F42]">
               Organized annually by Inspiring Indian Women (IIW) to empower and
-              recognize Indian women living in the UK and around the world. Honorees
+              recognize women. Open to women from all over the world, of any ethnic background or political affiliation. Honorees
               are felicitated at the historic grand hall of the Palace of Westminster.
             </p>
           </div>

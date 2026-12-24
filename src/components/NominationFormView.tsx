@@ -405,6 +405,7 @@ export function NominationFormView({
           Acknowledge ordinary women doing extraordinary work across the UK and
           globally. Submit a self-nomination or nominate someone inspiring — all
           entries remain strictly confidential to the IIW Committee and Jury Panel.
+          Open to women from all over the world, of any ethnic background or political affiliation.
         </p>
         <div className="mt-4 flex flex-wrap items-center gap-3 text-xs text-[#6E6164]">
           <span>Solo portrait quality check built in</span>
