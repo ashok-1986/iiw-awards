@@ -260,6 +260,8 @@ export async function getPublicBootstrapData(
   }
 }
 
+export class DuplicateSelfNominationError extends Error {}
+
 export async function createNominationRecord(input: {
   categoryId: number;
   nominationType: 'self' | 'other';
@@ -284,6 +286,24 @@ export async function createNominationRecord(input: {
 
     // Nomination and consent record are saved together or not at all.
     return await db.transaction(async (tx) => {
+    if (input.nominationType === 'self') {
+      const email = normalizeEmail(input.nomineeEmail);
+      // Lock on the email so two submissions at the same moment cannot both pass.
+      await tx.execute(sql`select pg_advisory_xact_lock(hashtext(${email}))`);
+      const [earlier] = await tx
+        .select({ id: nominations.id })
+        .from(nominations)
+        .where(
+          and(
+            eq(nominations.nominationType, 'self'),
+            sql`lower(trim(${nominations.nomineeEmail})) = ${email}`,
+            sql`${nominations.status} != 'archived'`,
+          ),
+        )
+        .limit(1);
+      if (earlier) throw new DuplicateSelfNominationError();
+    }
+
     const [created] = await tx
       .insert(nominations)
       .values({
@@ -317,6 +337,7 @@ export async function createNominationRecord(input: {
     return created;
     });
   } catch (error) {
+    if (error instanceof DuplicateSelfNominationError) throw error;
     logError('Failed to create nomination:', error);
     throw new Error('Could not submit nomination.', { cause: error });
   }

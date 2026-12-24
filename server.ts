@@ -16,6 +16,7 @@ import { ensureSeeded } from './src/db/seed.ts';
 import {
   castPublicVote,
   createNominationRecord,
+  DuplicateSelfNominationError,
   ensureWinnerInviteForNomination,
   getAdminDashboardData,
   getJuryWorkspaceData,
@@ -341,6 +342,12 @@ app.post('/api/public/nominations', limitPerIp('nominate', 10, 60 * 60 * 1000), 
 
     res.status(201).json({ nomination: created });
   } catch (error) {
+    if (error instanceof DuplicateSelfNominationError) {
+      res.status(409).json({
+        error: 'A self-nomination with this email address has already been received. Please contact Inspiring Indian Women if you need to change it.',
+      });
+      return;
+    }
     logError('POST /api/public/nominations error:', error);
     res.status(500).json({ error: 'Failed to submit nomination.' });
   }
