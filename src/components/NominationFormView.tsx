@@ -17,11 +17,20 @@ import { CONSENT_TEXT } from '../lib/consent.ts';
 import { SENSITIVE_CATEGORY_SLUGS } from '../db/categoriesData.ts';
 import { PortraitFrame } from './PortraitFrame.tsx';
 
+const HELP_EMAIL = 'support@inspiringindianwomen.org';
+const SHARE_URL = `https://wa.me/?text=${encodeURIComponent(
+  'Nominations are open for the IIW SHE INSPIRES Awards 2027. Nominate an inspiring woman: https://iiw-awards.web.app',
+)}`;
+// Text fields only: no photo, files or consent ticks are kept on the device.
+const DRAFT_KEY = 'iiw_nomination_draft_v1';
+const DRAFT_MAX_AGE_MS = 7 * 24 * 60 * 60 * 1000;
+
 interface NominationFormViewProps {
   settings: EventSettings | null;
   categories: Category[];
   evidenceEnabled: boolean;
   isAuthorizedReviewer?: boolean;
+  draftAllowed: boolean;
   onSubmitted: () => void;
   onNavigate: (view: AppView) => void;
   authHeaderProvider: () => Promise<Record<string, string>>;
@@ -32,6 +41,7 @@ export function NominationFormView({
   categories,
   evidenceEnabled,
   isAuthorizedReviewer = false,
+  draftAllowed,
   onSubmitted,
   onNavigate,
   authHeaderProvider,
@@ -86,6 +96,9 @@ export function NominationFormView({
     referenceCode: string;
     nomineeName: string;
   } | null>(null);
+  const [confirmationEmail, setConfirmationEmail] = useState('');
+  const [draftRestored, setDraftRestored] = useState(false);
+  const [draftReady, setDraftReady] = useState(false);
 
   const selectedCategory =
     categories.find((c) => c.id === categoryId);
@@ -93,6 +106,57 @@ export function NominationFormView({
   const isSensitive = Boolean(
     selectedCategory && SENSITIVE_CATEGORY_SLUGS.includes(selectedCategory.slug),
   );
+
+  const draftText = {
+    nomineeName, nomineeTitle, nomineeOrg, nomineeEmail, nomineePhone, nomineeLinkedin,
+    nominatorName, nominatorEmail, nominatorPhone, impactSummary, keyAchievements,
+  };
+  const hasDraftText = Object.values(draftText).some((value) => value.trim() !== '');
+
+  useEffect(() => {
+    try {
+      const saved = draftAllowed ? JSON.parse(window.localStorage.getItem(DRAFT_KEY) ?? 'null') : null;
+      if (saved && Date.now() - saved.savedAt < DRAFT_MAX_AGE_MS) {
+        setNominationType(saved.nominationType === 'self' ? 'self' : 'other');
+        setCategoryId(Number(saved.categoryId) || 0);
+        setNominatorRelation(String(saved.nominatorRelation || 'Colleague'));
+        setNomineeName(String(saved.nomineeName ?? ''));
+        setNomineeTitle(String(saved.nomineeTitle ?? ''));
+        setNomineeOrg(String(saved.nomineeOrg ?? ''));
+        setNomineeEmail(String(saved.nomineeEmail ?? ''));
+        setNomineePhone(String(saved.nomineePhone ?? ''));
+        setNomineeLinkedin(String(saved.nomineeLinkedin ?? ''));
+        setNominatorName(String(saved.nominatorName ?? ''));
+        setNominatorEmail(String(saved.nominatorEmail ?? ''));
+        setNominatorPhone(String(saved.nominatorPhone ?? ''));
+        setImpactSummary(String(saved.impactSummary ?? ''));
+        setKeyAchievements(String(saved.keyAchievements ?? ''));
+        setDraftRestored(true);
+      }
+    } catch {
+      // Storage can be blocked. The form still works without a draft.
+    }
+    setDraftReady(true);
+    // Restore once, when the form opens.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  useEffect(() => {
+    if (!draftReady) return;
+    try {
+      // Nothing is kept for under-18s or the categories about disability or sexual orientation.
+      if (!draftAllowed || isSensitive || isMinor || receipt || !hasDraftText) {
+        window.localStorage.removeItem(DRAFT_KEY);
+        return;
+      }
+      window.localStorage.setItem(
+        DRAFT_KEY,
+        JSON.stringify({ ...draftText, nominationType, categoryId, nominatorRelation, savedAt: Date.now() }),
+      );
+    } catch {
+      // Ignore a full or blocked storage.
+    }
+  });
 
   const processSelectedFile = async (file: File, enableAutoBalance: boolean) => {
     setPortraitError(null);
@@ -241,6 +305,7 @@ export function NominationFormView({
         error?: string;
         nomination?: { referenceCode: string; nomineeName: string };
         uploadToken?: string;
+        confirmationSent?: boolean;
       };
 
       if (!res.ok || !payload.nomination) {
@@ -251,6 +316,10 @@ export function NominationFormView({
       const token = payload.uploadToken ?? '';
       setUploadToken(token);
       await uploadEvidence(evidenceFiles, token);
+      setConfirmationEmail(
+        payload.confirmationSent ? (nominationType === 'self' ? nomineeEmail : nominatorEmail) : '',
+      );
+      setDraftRestored(false);
       setReceipt(payload.nomination);
       onSubmitted();
     } catch (err) {
@@ -293,6 +362,7 @@ export function NominationFormView({
     setConsentGuardian(false);
     setReceipt(null);
     setError(null);
+    setDraftRestored(false);
   };
 
   const formattedCloseDate =
@@ -359,6 +429,12 @@ export function NominationFormView({
             </p>
           </div>
 
+          {confirmationEmail && (
+            <p className="mt-4 text-sm text-[#4A3F42] break-words">
+              We have emailed a confirmation to {confirmationEmail}.
+            </p>
+          )}
+
           {failedUploads.length > 0 && (
             <div role="alert" className="mx-auto mt-6 max-w-md border border-[#991B1B]/40 bg-[#FEF2F2] p-4 text-left text-sm text-[#991B1B]">
               <p className="font-semibold">Your nomination is saved, but these files did not upload:</p>
@@ -386,6 +462,9 @@ export function NominationFormView({
             >
               Submit Another Nomination
             </button>
+            <a href={SHARE_URL} target="_blank" rel="noreferrer" className="border border-[#C59B27] bg-[#FFFDFA] px-6 py-2.5 text-xs font-semibold text-[#7A1426]">
+              Share on WhatsApp
+            </a>
           </div>
         </div>
       </div>
@@ -417,7 +496,18 @@ export function NominationFormView({
               </span>
             </>
           )}
+          <a href={SHARE_URL} target="_blank" rel="noreferrer" className="inline-block basis-full py-2 font-semibold text-[#7A1426] underline">
+            Share on WhatsApp
+          </a>
         </div>
+        {draftRestored && (
+          <p role="status" className="mt-3 text-xs text-[#4A3F42]">
+            We brought back the text you typed earlier on this device. Please add the photo again.{' '}
+            <button type="button" onClick={resetForm} className="py-2 font-semibold text-[#7A1426] underline cursor-pointer">
+              Clear the form
+            </button>
+          </p>
+        )}
       </div>
 
       <form onSubmit={handleSubmit} className="mt-10 grid grid-cols-1 gap-10 lg:grid-cols-12">
@@ -982,6 +1072,10 @@ export function NominationFormView({
               {submitting ? (uploadStatus ?? 'Submitting Dossier...') : 'Submit Nomination'}
             </button>
           </div>
+          <p className="text-right text-xs text-[#6E6164]">
+            Need help? Email{' '}
+            <a href={`mailto:${HELP_EMAIL}`} className="inline-block py-2 font-semibold text-[#7A1426] underline break-all">{HELP_EMAIL}</a>
+          </p>
         </div>
       </form>
     </div>

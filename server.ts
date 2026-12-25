@@ -1,4 +1,5 @@
 import { logError } from './src/lib/logError.ts';
+import { sendNominationEmails } from './src/lib/mailer.ts';
 import 'dotenv/config';
 import express, { type NextFunction, type Response } from 'express';
 import { and, eq } from 'drizzle-orm';
@@ -353,7 +354,20 @@ app.post('/api/public/nominations', limitPerIp('nominate', 10, 60 * 60 * 1000), 
       },
     });
 
-    res.status(201).json({ nomination: created, uploadToken: signUploadToken(created.id) });
+    const { confirmationSent } = await sendNominationEmails({
+      referenceCode: created.referenceCode,
+      categoryName: cat.name,
+      sensitiveCategory: sensitive,
+      nominationType,
+      nomineeName,
+      nomineeEmail,
+      nominatorName,
+      nominatorEmail,
+      isMinor,
+      guardianEmail,
+    });
+
+    res.status(201).json({ nomination: created, uploadToken: signUploadToken(created.id), confirmationSent });
   } catch (error) {
     if (error instanceof DuplicateSelfNominationError) {
       res.status(409).json({

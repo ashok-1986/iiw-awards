@@ -230,7 +230,7 @@ export function ConsentBanner({
                     </span>
                     <span className="block text-xs leading-relaxed text-[#6E6164]">
                       Remembers your preferred showcase category filters, stage
-                      deck state, and convenient nomination/RSVP navigation.
+                      deck state, convenient nomination/RSVP navigation, and an unsent nomination draft for up to 7 days.
                     </span>
                   </div>
                   <input

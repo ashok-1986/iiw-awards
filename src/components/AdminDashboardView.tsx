@@ -443,6 +443,15 @@ export function AdminDashboardView({
     URL.revokeObjectURL(url);
   };
 
+  // The same entries the jury sees: everything except archived ones.
+  const reviewableNominations = nominations.filter((n) =>
+    ['pending', 'approved', 'finalist', 'winner'].includes(n.status),
+  );
+  const scoredBy = (email: string) =>
+    reviewableNominations.filter((n) =>
+      n.juryScores.some((s) => s.jurorEmail.toLowerCase() === email.toLowerCase()),
+    ).length;
+
   if (!authReady) {
     return (
       <div className="mx-auto max-w-[1100px] px-6 py-16 text-center text-sm text-[#6E6164]">
@@ -1129,6 +1138,9 @@ export function AdminDashboardView({
                           {member.hasAccessCode
                             ? 'Access Code set (non-Google ready)'
                             : 'Google sign-in only (no code yet)'}
+                        </p>
+                        <p className="mt-1 text-[11px] font-semibold text-[#1E1619]">
+                          Scored {scoredBy(member.email)} of {reviewableNominations.length}
                         </p>
                       </div>
                       <div className="flex items-center gap-2 shrink-0">

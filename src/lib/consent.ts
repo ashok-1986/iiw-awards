@@ -1,4 +1,4 @@
-export const NOTICE_VERSION = '2026-12-24.2';
+export const NOTICE_VERSION = '2026-12-25.1';
 
 export const CONSENT_TEXT = {
   general:

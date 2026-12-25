@@ -352,6 +352,7 @@ export default function App() {
                 categories={categories}
                 evidenceEnabled={evidenceEnabled}
                 isAuthorizedReviewer={Boolean(session?.isAdmin || session?.isJury)}
+                draftAllowed={Boolean(consent?.preferences)}
                 onSubmitted={() => void loadPublicData()}
                 onNavigate={(v) => navigateTo(v)}
                 authHeaderProvider={authHeaderProvider}
