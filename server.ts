@@ -730,7 +730,7 @@ app.post('/api/jury/scores', requireAuth, requireJury, async (req: AuthRequest, 
     const comments = String(body.comments ?? '').trim();
     const isDraft = body.isDraft === true;
 
-    const validScore = (v: number) => Number.isInteger(v) && v >= 1 && v <= 10;
+    const validScore = (v: number) => Number.isInteger(v) && v >= 1 && v <= 5;
 
     if (
       !Number.isInteger(nominationId) ||
@@ -743,7 +743,7 @@ app.post('/api/jury/scores', requireAuth, requireJury, async (req: AuthRequest, 
       comments.length > 2000
     ) {
       res.status(400).json({
-        error: 'Scores must be integers from 1 to 10 with written deliberation comments.',
+        error: 'Scores must be integers from 1 to 5 with written deliberation comments.',
       });
       return;
     }

@@ -572,11 +572,12 @@ export async function upsertJuryScore(input: {
 }) {
   try {
     const weightedScoreX100 = Math.round(
-      input.visionScore * 25 +
-        input.impactScore * 30 +
-        input.executionScore * 15 +
-        input.governanceScore * 15 +
-        input.xFactorScore * 15,
+      // Each criterion is 1 to 5. The total is out of 100 points, stored x100.
+      (input.visionScore * 5 +
+        input.impactScore * 6 +
+        input.executionScore * 3 +
+        input.governanceScore * 3 +
+        input.xFactorScore * 3) * 100,
     );
 
     const [saved] = await db

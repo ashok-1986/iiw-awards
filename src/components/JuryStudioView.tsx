@@ -20,9 +20,9 @@ interface JuryStudioViewProps {
 const RUBRIC_CRITERIA = [
   { key: 'vision', label: 'Inspiration & Trailblazing Spirit', weight: '25%' },
   { key: 'impact', label: 'Community & Societal Impact', weight: '30%' },
-  { key: 'governance', label: 'Evidence & Authenticity', weight: '15%' },
   { key: 'execution', label: 'Resilience & Dedicational Grit', weight: '15%' },
-  { key: 'xFactor', label: 'X Factor', weight: '15%' },
+  { key: 'governance', label: 'Evidence & Authenticity', weight: '15%' },
+  { key: 'xFactor', label: 'X-Factor', weight: '15%' },
 ] as const;
 
 export function JuryStudioView({
@@ -49,11 +49,11 @@ export function JuryStudioView({
   const [codeError, setCodeError] = useState<string | null>(null);
 
   // Active rubric form state
-  const [visionScore, setVisionScore] = useState(5);
-  const [impactScore, setImpactScore] = useState(5);
-  const [executionScore, setExecutionScore] = useState(5);
-  const [governanceScore, setGovernanceScore] = useState(5);
-  const [xFactorScore, setXFactorScore] = useState(5);
+  const [visionScore, setVisionScore] = useState(1);
+  const [impactScore, setImpactScore] = useState(1);
+  const [executionScore, setExecutionScore] = useState(1);
+  const [governanceScore, setGovernanceScore] = useState(1);
+  const [xFactorScore, setXFactorScore] = useState(1);
   const [comments, setComments] = useState('');
   const [saving, setSaving] = useState(false);
   const [saveMessage, setSaveMessage] = useState<string | null>(null);
@@ -147,14 +147,14 @@ export function JuryStudioView({
       setImpactScore(activeNominee.myScore.impactScore);
       setExecutionScore(activeNominee.myScore.executionScore);
       setGovernanceScore(activeNominee.myScore.governanceScore);
-      setXFactorScore(activeNominee.myScore.xFactorScore ?? 5);
+      setXFactorScore(activeNominee.myScore.xFactorScore ?? 1);
       setComments(activeNominee.myScore.comments);
     } else {
-      setVisionScore(5);
-      setImpactScore(5);
-      setExecutionScore(5);
-      setGovernanceScore(5);
-      setXFactorScore(5);
+      setVisionScore(1);
+      setImpactScore(1);
+      setExecutionScore(1);
+      setGovernanceScore(1);
+      setXFactorScore(1);
       setComments('');
     }
     setSaveMessage(null);
@@ -162,12 +162,12 @@ export function JuryStudioView({
 
   const liveWeightedScore = useMemo(() => {
     const val =
-      visionScore * 0.25 +
-      impactScore * 0.3 +
-      executionScore * 0.15 +
-      governanceScore * 0.15 +
-      xFactorScore * 0.15;
-    return val.toFixed(2);
+      visionScore * 5 +
+      impactScore * 6 +
+      executionScore * 3 +
+      governanceScore * 3 +
+      xFactorScore * 3;
+    return String(val);
   }, [visionScore, impactScore, executionScore, governanceScore, xFactorScore]);
 
   const scoredCount = useMemo(
@@ -501,7 +501,7 @@ export function JuryStudioView({
                         {nom.myScore && !nom.myScore.isDraft ? (
                           <span className="inline-flex items-center gap-1 font-mono tabular-nums font-semibold text-[#166534] shrink-0">
                             <Check className="h-3 w-3" aria-hidden="true" />
-                            {(nom.myScore.weightedScoreX100 / 100).toFixed(2)}
+                            {nom.myScore.weightedScoreX100 / 100}
                           </span>
                         ) : (
                           <span className="font-medium text-[#92400E] shrink-0">
@@ -594,14 +594,14 @@ export function JuryStudioView({
                         Jury Evaluation Rubric
                       </h3>
                       <p className="text-xs text-[#6E6164]">
-                        Rate each criterion from 1 (Foundational) to 10 (Exceptional)
+                        Rate each criterion from 1 (Insufficient) to 5 (Exceptional)
                       </p>
                     </div>
                     <div className="text-right">
                       <p className="text-xs text-[#6E6164]">Weighted Score</p>
                       <p className="font-mono tabular-nums text-3xl font-semibold text-[#7A1426]">
                         {liveWeightedScore}
-                        <span className="text-sm text-[#6E6164]"> / 10</span>
+                        <span className="text-sm text-[#6E6164]"> / 100</span>
                       </p>
                     </div>
                   </div>
@@ -646,7 +646,7 @@ export function JuryStudioView({
                             <input
                               type="range"
                               min={1}
-                              max={10}
+                              max={5}
                               step={1}
                               value={val}
                               onChange={(e) => setter(Number(e.target.value))}

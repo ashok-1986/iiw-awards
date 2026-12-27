@@ -836,7 +836,7 @@ export function AdminDashboardView({
                       </td>
                       <td className="px-4 py-3.5 text-right font-mono tabular-nums font-medium text-[#7A1426]">
                         {nom.juryAverage !== null
-                          ? `${nom.juryAverage.toFixed(2)} / 10`
+                          ? `${nom.juryAverage.toFixed(2)} / 100`
                           : 'Unscored'}
                       </td>
                       <td className="px-4 py-3.5 text-right font-mono tabular-nums text-[#1E1619]">
@@ -1589,7 +1589,7 @@ export function AdminDashboardView({
                               {s.jurorName}
                             </span>
                             <span className="font-mono tabular-nums font-semibold text-[#7A1426]">
-                              {(s.weightedScoreX100 / 100).toFixed(2)} / 10
+                              {s.weightedScoreX100 / 100} / 100
                             </span>
                           </div>
                           <p className="mt-1 text-[#4A3F42]">{s.comments}</p>
