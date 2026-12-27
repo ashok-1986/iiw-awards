@@ -1592,7 +1592,25 @@ export function AdminDashboardView({
                               {s.weightedScoreX100 / 100} / 100
                             </span>
                           </div>
-                          <p className="mt-1 text-[#4A3F42]">{s.comments}</p>
+                          <dl className="mt-2 grid grid-cols-1 gap-x-4 gap-y-1 sm:grid-cols-2">
+                            {(
+                              [
+                                ['Inspiration & Trailblazing Spirit', s.visionScore],
+                                ['Community & Societal Impact', s.impactScore],
+                                ['Resilience & Dedicational Grit', s.executionScore],
+                                ['Evidence & Authenticity', s.governanceScore],
+                                ['X-Factor', s.xFactorScore],
+                              ] as const
+                            ).map(([label, score]) => (
+                              <div key={label} className="flex justify-between gap-2">
+                                <dt className="text-[#6E6164]">{label}</dt>
+                                <dd className="font-mono tabular-nums font-medium text-[#1E1619]">
+                                  {score ?? '–'} / 5
+                                </dd>
+                              </div>
+                            ))}
+                          </dl>
+                          <p className="mt-2 text-[#4A3F42]">{s.comments}</p>
                         </div>
                       ))}
                     </div>
