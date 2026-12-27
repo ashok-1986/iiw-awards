@@ -49,11 +49,11 @@ export function JuryStudioView({
   const [codeError, setCodeError] = useState<string | null>(null);
 
   // Active rubric form state
-  const [visionScore, setVisionScore] = useState(1);
-  const [impactScore, setImpactScore] = useState(1);
-  const [executionScore, setExecutionScore] = useState(1);
-  const [governanceScore, setGovernanceScore] = useState(1);
-  const [xFactorScore, setXFactorScore] = useState(1);
+  const [visionScore, setVisionScore] = useState<number | null>(null);
+  const [impactScore, setImpactScore] = useState<number | null>(null);
+  const [executionScore, setExecutionScore] = useState<number | null>(null);
+  const [governanceScore, setGovernanceScore] = useState<number | null>(null);
+  const [xFactorScore, setXFactorScore] = useState<number | null>(null);
   const [comments, setComments] = useState('');
   const [saving, setSaving] = useState(false);
   const [saveMessage, setSaveMessage] = useState<string | null>(null);
@@ -147,20 +147,30 @@ export function JuryStudioView({
       setImpactScore(activeNominee.myScore.impactScore);
       setExecutionScore(activeNominee.myScore.executionScore);
       setGovernanceScore(activeNominee.myScore.governanceScore);
-      setXFactorScore(activeNominee.myScore.xFactorScore ?? 1);
+      setXFactorScore(activeNominee.myScore.xFactorScore ?? null);
       setComments(activeNominee.myScore.comments);
     } else {
-      setVisionScore(1);
-      setImpactScore(1);
-      setExecutionScore(1);
-      setGovernanceScore(1);
-      setXFactorScore(1);
+      setVisionScore(null);
+      setImpactScore(null);
+      setExecutionScore(null);
+      setGovernanceScore(null);
+      setXFactorScore(null);
       setComments('');
     }
     setSaveMessage(null);
   }, [activeNominee?.id]);
 
+  // Every criterion starts blank, so a score only exists once the juror picks it.
   const liveWeightedScore = useMemo(() => {
+    if (
+      visionScore === null ||
+      impactScore === null ||
+      executionScore === null ||
+      governanceScore === null ||
+      xFactorScore === null
+    ) {
+      return null;
+    }
     const val =
       visionScore * 5 +
       impactScore * 6 +
@@ -176,7 +186,7 @@ export function JuryStudioView({
   );
 
   const saveScore = async (isDraft: boolean) => {
-    if (!activeNominee) return;
+    if (!activeNominee || liveWeightedScore === null) return;
     setSaving(true);
     setSaveMessage(null);
     setError(null);
@@ -600,7 +610,7 @@ export function JuryStudioView({
                     <div className="text-right">
                       <p className="text-xs text-[#6E6164]">Weighted Score</p>
                       <p className="font-mono tabular-nums text-3xl font-semibold text-[#7A1426]">
-                        {liveWeightedScore}
+                        {liveWeightedScore ?? '–'}
                         <span className="text-sm text-[#6E6164]"> / 100</span>
                       </p>
                     </div>
@@ -642,19 +652,26 @@ export function JuryStudioView({
                               Weight {item.weight}
                             </span>
                           </div>
-                          <div className="mt-3 flex items-center gap-3">
-                            <input
-                              type="range"
-                              min={1}
-                              max={5}
-                              step={1}
-                              value={val}
-                              onChange={(e) => setter(Number(e.target.value))}
-                              className="w-full accent-[#7A1426]"
-                            />
-                            <span className="font-mono tabular-nums w-8 text-right text-lg font-semibold text-[#7A1426]">
-                              {val}
-                            </span>
+                          <div
+                            role="group"
+                            aria-label={item.label}
+                            className="mt-3 grid grid-cols-5 gap-2"
+                          >
+                            {[1, 2, 3, 4, 5].map((n) => (
+                              <button
+                                key={n}
+                                type="button"
+                                aria-pressed={val === n}
+                                onClick={() => setter(n)}
+                                className={`border py-2 font-mono tabular-nums text-base font-semibold transition-colors cursor-pointer ${
+                                  val === n
+                                    ? 'border-[#7A1426] bg-[#7A1426] text-[#FBF8F3]'
+                                    : 'border-[#D4C5AE] bg-[#FFFDFA] text-[#7A1426] hover:border-[#7A1426]'
+                                }`}
+                              >
+                                {n}
+                              </button>
+                            ))}
                           </div>
                         </div>
                       );
@@ -679,6 +696,12 @@ export function JuryStudioView({
                       className="mt-2 w-full border border-[#D4C5AE] bg-[#FFFDFA] px-4 py-3 text-sm text-[#1E1619] placeholder:text-[#6E6164]/60 focus:border-[#7A1426] focus:outline-none"
                     />
                   </div>
+
+                  {liveWeightedScore === null && (
+                    <p className="mt-4 text-xs text-[#6E6164]">
+                      Rate all five criteria to save or submit.
+                    </p>
+                  )}
 
                   {saveMessage && (
                     <p className="mt-4 text-xs font-semibold text-[#166534]">
@@ -707,7 +730,7 @@ export function JuryStudioView({
                     {(!activeNominee.myScore || activeNominee.myScore.isDraft) && (
                       <button
                         type="button"
-                        disabled={saving}
+                        disabled={saving || liveWeightedScore === null}
                         onClick={() => void saveScore(true)}
                         className="border border-[#7A1426] bg-[#FFFDFA] px-6 py-2.5 text-xs font-semibold text-[#7A1426] hover:bg-[#F8F4EC] transition-colors disabled:opacity-50 cursor-pointer"
                       >
@@ -716,7 +739,7 @@ export function JuryStudioView({
                     )}
                     <button
                       type="submit"
-                      disabled={saving}
+                      disabled={saving || liveWeightedScore === null}
                       className="bg-[#7A1426] px-6 py-2.5 text-xs font-semibold text-[#FBF8F3] hover:bg-[#5D0F1D] transition-colors disabled:opacity-50 cursor-pointer"
                     >
                       {saving
