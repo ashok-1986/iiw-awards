@@ -606,6 +606,14 @@ export function JuryStudioView({
                       <p className="text-xs text-[#6E6164]">
                         Rate each criterion from 1 (Insufficient) to 5 (Exceptional)
                       </p>
+                      <a
+                        href="/rubric.html"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="mt-1 inline-block text-xs font-semibold text-[#7A1426] underline"
+                      >
+                        See what each score means
+                      </a>
                     </div>
                     <div className="text-right">
                       <p className="text-xs text-[#6E6164]">Weighted Score</p>
