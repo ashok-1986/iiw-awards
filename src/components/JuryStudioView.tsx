@@ -19,9 +19,10 @@ interface JuryStudioViewProps {
 
 const RUBRIC_CRITERIA = [
   { key: 'vision', label: 'Inspiration & Trailblazing Spirit', weight: '25%' },
-  { key: 'impact', label: 'Community & Societal Impact', weight: '35%' },
-  { key: 'execution', label: 'Resilience & Dedicational Grit', weight: '20%' },
-  { key: 'governance', label: 'Evidence & Authenticity', weight: '20%' },
+  { key: 'impact', label: 'Community & Societal Impact', weight: '30%' },
+  { key: 'governance', label: 'Evidence & Authenticity', weight: '15%' },
+  { key: 'execution', label: 'Resilience & Dedicational Grit', weight: '15%' },
+  { key: 'xFactor', label: 'X Factor', weight: '15%' },
 ] as const;
 
 export function JuryStudioView({
@@ -52,6 +53,7 @@ export function JuryStudioView({
   const [impactScore, setImpactScore] = useState(5);
   const [executionScore, setExecutionScore] = useState(5);
   const [governanceScore, setGovernanceScore] = useState(5);
+  const [xFactorScore, setXFactorScore] = useState(5);
   const [comments, setComments] = useState('');
   const [saving, setSaving] = useState(false);
   const [saveMessage, setSaveMessage] = useState<string | null>(null);
@@ -123,8 +125,9 @@ export function JuryStudioView({
       if (categoryFilter !== 'all' && n.categoryId !== categoryFilter) {
         return false;
       }
-      if (filterMode === 'unscored' && n.myScore !== null) return false;
-      if (filterMode === 'scored' && n.myScore === null) return false;
+      const submitted = n.myScore !== null && !n.myScore.isDraft;
+      if (filterMode === 'unscored' && submitted) return false;
+      if (filterMode === 'scored' && !submitted) return false;
       return true;
     });
   }, [nominees, filterMode, categoryFilter]);
@@ -144,12 +147,14 @@ export function JuryStudioView({
       setImpactScore(activeNominee.myScore.impactScore);
       setExecutionScore(activeNominee.myScore.executionScore);
       setGovernanceScore(activeNominee.myScore.governanceScore);
+      setXFactorScore(activeNominee.myScore.xFactorScore ?? 5);
       setComments(activeNominee.myScore.comments);
     } else {
       setVisionScore(5);
       setImpactScore(5);
       setExecutionScore(5);
       setGovernanceScore(5);
+      setXFactorScore(5);
       setComments('');
     }
     setSaveMessage(null);
@@ -158,19 +163,19 @@ export function JuryStudioView({
   const liveWeightedScore = useMemo(() => {
     const val =
       visionScore * 0.25 +
-      impactScore * 0.35 +
-      executionScore * 0.2 +
-      governanceScore * 0.2;
+      impactScore * 0.3 +
+      executionScore * 0.15 +
+      governanceScore * 0.15 +
+      xFactorScore * 0.15;
     return val.toFixed(2);
-  }, [visionScore, impactScore, executionScore, governanceScore]);
+  }, [visionScore, impactScore, executionScore, governanceScore, xFactorScore]);
 
   const scoredCount = useMemo(
-    () => nominees.filter((n) => n.myScore !== null).length,
+    () => nominees.filter((n) => n.myScore !== null && !n.myScore.isDraft).length,
     [nominees],
   );
 
-  const handleSaveScore = async (e: FormEvent) => {
-    e.preventDefault();
+  const saveScore = async (isDraft: boolean) => {
     if (!activeNominee) return;
     setSaving(true);
     setSaveMessage(null);
@@ -185,7 +190,9 @@ export function JuryStudioView({
           impactScore,
           executionScore,
           governanceScore,
+          xFactorScore,
           comments,
+          isDraft,
         }),
       });
       const payload = (await res.json()) as {
@@ -196,13 +203,22 @@ export function JuryStudioView({
         throw new Error(payload.error || 'Could not save score.');
       }
 
-      setSaveMessage('Evaluation saved to panel ledger.');
+      setSaveMessage(
+        isDraft
+          ? 'Saved for later. It will not count until you submit it.'
+          : 'Evaluation saved to panel ledger.',
+      );
       await loadWorkspace();
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Unable to save score.');
     } finally {
       setSaving(false);
     }
+  };
+
+  const handleSaveScore = (e: FormEvent) => {
+    e.preventDefault();
+    void saveScore(false);
   };
 
   if (!authReady) {
@@ -482,14 +498,14 @@ export function JuryStudioView({
                         <span className="truncate font-medium text-[#8C6A12]">
                           {nom.categoryName}
                         </span>
-                        {nom.myScore ? (
+                        {nom.myScore && !nom.myScore.isDraft ? (
                           <span className="inline-flex items-center gap-1 font-mono tabular-nums font-semibold text-[#166534] shrink-0">
                             <Check className="h-3 w-3" aria-hidden="true" />
                             {(nom.myScore.weightedScoreX100 / 100).toFixed(2)}
                           </span>
                         ) : (
                           <span className="font-medium text-[#92400E] shrink-0">
-                            Needs Score
+                            {nom.myScore ? 'Draft Saved' : 'Needs Score'}
                           </span>
                         )}
                       </div>
@@ -593,7 +609,9 @@ export function JuryStudioView({
                   <div className="mt-6 grid grid-cols-1 gap-6 sm:grid-cols-2">
                     {RUBRIC_CRITERIA.map((item) => {
                       const val =
-                        item.key === 'vision'
+                        item.key === 'xFactor'
+                          ? xFactorScore
+                          : item.key === 'vision'
                           ? visionScore
                           : item.key === 'impact'
                             ? impactScore
@@ -601,7 +619,9 @@ export function JuryStudioView({
                               ? executionScore
                               : governanceScore;
                       const setter =
-                        item.key === 'vision'
+                        item.key === 'xFactor'
+                          ? setXFactorScore
+                          : item.key === 'vision'
                           ? setVisionScore
                           : item.key === 'impact'
                             ? setImpactScore
@@ -683,6 +703,17 @@ export function JuryStudioView({
                       )}
                     </p>
 
+                    <div className="flex flex-wrap justify-end gap-3">
+                    {(!activeNominee.myScore || activeNominee.myScore.isDraft) && (
+                      <button
+                        type="button"
+                        disabled={saving}
+                        onClick={() => void saveScore(true)}
+                        className="border border-[#7A1426] bg-[#FFFDFA] px-6 py-2.5 text-xs font-semibold text-[#7A1426] hover:bg-[#F8F4EC] transition-colors disabled:opacity-50 cursor-pointer"
+                      >
+                        Save and Review Later
+                      </button>
+                    )}
                     <button
                       type="submit"
                       disabled={saving}
@@ -690,10 +721,11 @@ export function JuryStudioView({
                     >
                       {saving
                         ? 'Saving Evaluation...'
-                        : activeNominee.myScore
+                        : activeNominee.myScore && !activeNominee.myScore.isDraft
                           ? 'Update Evaluation'
                           : 'Submit Evaluation'}
                     </button>
+                    </div>
                   </div>
                 </form>
               </div>

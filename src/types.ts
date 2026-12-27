@@ -61,6 +61,8 @@ export interface JuryScoreRecord {
   impactScore: number;
   executionScore: number;
   governanceScore: number;
+  xFactorScore: number | null;
+  isDraft: boolean;
   weightedScoreX100: number;
   comments: string;
   updatedAt: string;

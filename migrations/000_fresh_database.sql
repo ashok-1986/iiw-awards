@@ -48,6 +48,8 @@ CREATE TABLE "jury_scores" (
 	"impact_score" integer NOT NULL,
 	"execution_score" integer NOT NULL,
 	"governance_score" integer NOT NULL,
+	"x_factor_score" integer,
+	"is_draft" boolean DEFAULT false NOT NULL,
 	"weighted_score_x100" integer NOT NULL,
 	"comments" text NOT NULL,
 	"created_at" timestamp DEFAULT now() NOT NULL,

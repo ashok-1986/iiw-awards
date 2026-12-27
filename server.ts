@@ -726,7 +726,9 @@ app.post('/api/jury/scores', requireAuth, requireJury, async (req: AuthRequest, 
     const impactScore = Number(body.impactScore);
     const executionScore = Number(body.executionScore);
     const governanceScore = Number(body.governanceScore);
+    const xFactorScore = Number(body.xFactorScore);
     const comments = String(body.comments ?? '').trim();
+    const isDraft = body.isDraft === true;
 
     const validScore = (v: number) => Number.isInteger(v) && v >= 1 && v <= 10;
 
@@ -736,7 +738,8 @@ app.post('/api/jury/scores', requireAuth, requireJury, async (req: AuthRequest, 
       !validScore(impactScore) ||
       !validScore(executionScore) ||
       !validScore(governanceScore) ||
-      comments.length < 5 ||
+      !validScore(xFactorScore) ||
+      (!isDraft && comments.length < 5) ||
       comments.length > 2000
     ) {
       res.status(400).json({
@@ -754,8 +757,15 @@ app.post('/api/jury/scores', requireAuth, requireJury, async (req: AuthRequest, 
       impactScore,
       executionScore,
       governanceScore,
+      xFactorScore,
       comments,
+      isDraft,
     });
+
+    if (!saved) {
+      res.status(409).json({ error: 'This evaluation is already submitted. Use Update Evaluation.' });
+      return;
+    }
 
     res.json({ score: saved });
   } catch (error) {

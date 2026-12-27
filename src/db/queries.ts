@@ -523,8 +523,10 @@ export async function getJuryWorkspaceData(jurorUid: string) {
         count: 0,
         myScore: null,
       };
-      current.totalWeightedX100 += s.weightedScoreX100;
-      current.count += 1;
+      if (!s.isDraft) {
+        current.totalWeightedX100 += s.weightedScoreX100;
+        current.count += 1;
+      }
       if (s.jurorUid === jurorUid) {
         current.myScore = s;
       }
@@ -540,9 +542,9 @@ export async function getJuryWorkspaceData(jurorUid: string) {
           categoryName: catMap.get(n.categoryId) ?? 'IIW She Inspires Honours',
           evidence: evidence.get(n.id) ?? [],
           // Panel figures stay hidden until this juror has scored, to avoid anchoring.
-          panelCount: stats?.myScore ? stats.count : 0,
+          panelCount: stats?.myScore && !stats.myScore.isDraft ? stats.count : 0,
           panelAverage:
-            stats?.myScore && stats.count > 0
+            stats?.myScore && !stats.myScore.isDraft && stats.count > 0
               ? Number((stats.totalWeightedX100 / stats.count / 100).toFixed(2))
               : null,
           myScore: stats?.myScore ?? null,
@@ -564,14 +566,17 @@ export async function upsertJuryScore(input: {
   impactScore: number;
   executionScore: number;
   governanceScore: number;
+  xFactorScore: number;
   comments: string;
+  isDraft: boolean;
 }) {
   try {
     const weightedScoreX100 = Math.round(
       input.visionScore * 25 +
-        input.impactScore * 35 +
-        input.executionScore * 20 +
-        input.governanceScore * 20,
+        input.impactScore * 30 +
+        input.executionScore * 15 +
+        input.governanceScore * 15 +
+        input.xFactorScore * 15,
     );
 
     const [saved] = await db
@@ -585,6 +590,8 @@ export async function upsertJuryScore(input: {
         impactScore: input.impactScore,
         executionScore: input.executionScore,
         governanceScore: input.governanceScore,
+        xFactorScore: input.xFactorScore,
+        isDraft: input.isDraft,
         weightedScoreX100,
         comments: input.comments,
       })
@@ -597,10 +604,14 @@ export async function upsertJuryScore(input: {
           impactScore: input.impactScore,
           executionScore: input.executionScore,
           governanceScore: input.governanceScore,
+          xFactorScore: input.xFactorScore,
+          isDraft: input.isDraft,
           weightedScoreX100,
           comments: input.comments,
           updatedAt: new Date(),
         },
+        // A draft must never overwrite a submitted evaluation.
+        setWhere: input.isDraft ? eq(juryScores.isDraft, true) : undefined,
       })
       .returning();
 
@@ -632,6 +643,7 @@ export async function getAdminDashboardData() {
     const allScores = await db
       .select()
       .from(juryScores)
+      .where(eq(juryScores.isDraft, false))
       .orderBy(desc(juryScores.updatedAt));
 
     const voteCountsRaw = await db

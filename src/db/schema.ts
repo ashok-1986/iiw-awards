@@ -95,6 +95,10 @@ export const juryScores = pgTable(
     impactScore: integer('impact_score').notNull(),
     executionScore: integer('execution_score').notNull(),
     governanceScore: integer('governance_score').notNull(),
+    // Null on evaluations recorded before this criterion existed.
+    xFactorScore: integer('x_factor_score'),
+    // A draft is visible only to its juror and never counts towards any average.
+    isDraft: boolean('is_draft').notNull().default(false),
     weightedScoreX100: integer('weighted_score_x100').notNull(),
     comments: text('comments').notNull(),
     createdAt: timestamp('created_at').defaultNow().notNull(),
