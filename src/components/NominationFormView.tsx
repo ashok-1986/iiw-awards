@@ -555,7 +555,7 @@ export function NominationFormView({
                 htmlFor="category-select"
                 className="block text-xs font-semibold text-[#4A3F42]"
               >
-                Award Category
+                Award Category *
               </label>
               <select
                 id="category-select"
@@ -646,7 +646,7 @@ export function NominationFormView({
 
               <div>
                 <label htmlFor="nominee-phone" className="block text-xs font-semibold text-[#4A3F42]">
-                  Direct Phone (Confidential)
+                  Mobile Number
                 </label>
                 <input id="nominee-phone"
                   type="tel"
