@@ -117,7 +117,7 @@ export function ShowcaseView({
             <div className="flex flex-wrap items-center gap-3 text-xs text-[#6E6164]">
               <span>
                 {settings?.ceremonyDate ??
-                  'March 2027 · International Women’s Day Celebration'}
+                  'April / May 2027 · International Women’s Day Celebration'}
               </span>
               <span aria-hidden="true">·</span>
               <span>

@@ -199,7 +199,7 @@ export function WinnerRsvpView({ initialCode }: WinnerRsvpViewProps) {
                   <p className="text-xs text-[#6E6164]">Occasion &amp; Date</p>
                   <p className="mt-1 font-medium text-[#1E1619]">
                     {settings?.ceremonyDate ??
-                      'March 2027 · International Women’s Day'}
+                      'April / May 2027 · International Women’s Day'}
                   </p>
                 </div>
                 <div>
