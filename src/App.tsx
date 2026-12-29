@@ -461,7 +461,7 @@ export default function App() {
             </p>
             <p className="mt-1 text-xs text-[#E5DCCD]/80">
               {settings?.venueName ??
-                'Historic Grand Hall, Palace of Westminster (Houses of Parliament)'}{' '}
+                'Palace of Westminster (Houses of Parliament)'}{' '}
               · {settings?.ceremonyDate ?? 'International Women’s Day'}
             </p>
           </div>
@@ -570,16 +570,16 @@ export default function App() {
               href="https://alchemetryx.com"
               target="_blank"
               rel="noopener noreferrer"
-              aria-label="Alchemetryx — Official Partner"
+              aria-label="Alchemetryx — Official Digital Solutions Partner"
               className="group inline-flex flex-wrap items-center gap-4 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#E5C158]"
             >
               <span className="text-xs font-medium tracking-[0.14em] text-[#E5DCCD] uppercase transition-colors group-hover:text-[#E5C158]">
-                Official Partner
+                Official Digital Solutions Partner
               </span>
               <span aria-hidden="true" className="hidden h-10 w-px bg-[#D4AF37]/30 sm:block" />
               <img
                 src="/assets/aistudio/main-logo-yellow_2x_25d2d573.png"
-                alt="Alchemetryx — Official Partner"
+                alt="Alchemetryx — Official Digital Solutions Partner"
                 className="partner-logo-animated h-[100px] w-auto max-w-full object-contain opacity-95 group-hover:opacity-100"
               />
             </a>

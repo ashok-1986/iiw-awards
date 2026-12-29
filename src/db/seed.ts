@@ -37,7 +37,7 @@ async function runSeedIfNeeded(): Promise<void> {
         subtitle:
           'Inspiring Indian Women · International Women’s Day at the Houses of Parliament',
         ceremonyDate: 'March 2027 · International Women’s Day Celebration',
-        venueName: 'Historic Grand Hall, Palace of Westminster (Houses of Parliament)',
+        venueName: 'Palace of Westminster (Houses of Parliament)',
         venueAddress: 'Westminster, London SW1A 0AA, United Kingdom',
         dressCode: 'Formal Evening or Traditional Indian Silk Attire',
         votingOpen: true,

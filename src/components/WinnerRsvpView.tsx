@@ -206,7 +206,7 @@ export function WinnerRsvpView({ initialCode }: WinnerRsvpViewProps) {
                   <p className="text-xs text-[#6E6164]">Parliamentary Venue</p>
                   <p className="mt-1 font-medium text-[#1E1619]">
                     {settings?.venueName ??
-                      'Historic Grand Hall, Palace of Westminster'}
+                      'Palace of Westminster'}
                   </p>
                   <p className="text-xs text-[#6E6164]">
                     {settings?.venueAddress ?? 'London SW1A 0AA, United Kingdom'}

@@ -109,7 +109,7 @@ export function ShowcaseView({
             <p className="mt-6 max-w-2xl text-base leading-relaxed text-[#4A3F42]">
               Organized annually by Inspiring Indian Women (IIW) to empower and
               recognize women. Open to women from all over the world, of any ethnic background or political affiliation. Honorees
-              are felicitated at the historic grand hall of the Palace of Westminster.
+              are felicitated at the Palace of Westminster.
             </p>
           </div>
 
@@ -122,7 +122,7 @@ export function ShowcaseView({
               <span aria-hidden="true">·</span>
               <span>
                 {settings?.venueName ??
-                  'Historic Grand Hall, Palace of Westminster'}
+                  'Palace of Westminster'}
               </span>
               <span aria-hidden="true">·</span>
               <a
@@ -172,7 +172,7 @@ export function ShowcaseView({
           <div className="relative h-full min-h-[340px] overflow-hidden">
             <img
               src="/src/assets/images/iiw_westminster_gala_1797453412731.jpg"
-              alt="Historic grand hall at the Palace of Westminster prepared for the IIW She Inspires Awards"
+              alt="The Palace of Westminster prepared for the IIW She Inspires Awards"
               referrerPolicy="no-referrer"
               className="h-full w-full object-cover"
             />
