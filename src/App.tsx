@@ -462,7 +462,7 @@ export default function App() {
             <p className="mt-1 text-xs text-[#E5DCCD]/80">
               {settings?.venueName ??
                 'Palace of Westminster (Houses of Parliament)'}{' '}
-              · {settings?.ceremonyDate ?? 'International Women’s Day'}
+              · {settings?.ceremonyDate ?? 'April / May 2027'}
             </p>
           </div>
 

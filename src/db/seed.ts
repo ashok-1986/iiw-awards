@@ -36,7 +36,7 @@ async function runSeedIfNeeded(): Promise<void> {
         title: 'IIW She Inspires Awards',
         subtitle:
           'Inspiring Indian Women · International Women’s Day at the Houses of Parliament',
-        ceremonyDate: 'April / May 2027 · International Women’s Day Celebration',
+        ceremonyDate: 'April / May 2027',
         venueName: 'Palace of Westminster (Houses of Parliament)',
         venueAddress: 'Westminster, London SW1A 0AA, United Kingdom',
         dressCode: 'Formal Evening or Traditional Indian Silk Attire',
